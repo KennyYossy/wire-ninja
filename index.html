@@ -368,6 +368,8 @@ body.harbor .overlay#title{background:rgba(40,14,28,.55)}
       <li data-en="Giant yokai are 240 m tall. Their weak spots are glowing talismans on the body along the avenues (8 at first, up to 16). Cut them all to win. If you fly past, or cut every talisman on reach, it sinks into the shadows and rises again ahead">大妖怪は高さ240m。弱点は大通りに面した体に貼られた光るお札（最初8個、最大16個）。全部斬ると討伐。通り過ぎたり、届くお札を斬り終えると影に沈んで前方に現れ直す</li>
       <li data-en="Yokai bodies are shadows and never crash you, but buildings and the ground still do">妖怪の体は影なのでぶつかっても平気。ビルや地面はいつも通りゲームオーバー</li>
       <li data-en="Score comes only from slaying: small yokai 500pt, weak spot 1000pt, giant 5000pt × its number. Other tricks don't score but keep your combo going">得点は退治だけ：小妖怪 500pt・弱点 1000pt・大妖怪 5000pt×何体目か。ほかの技は得点なしだがコンボがつながる</li>
+      <li data-en="<em>Combo</em> matters here: each combo gives <em>+20% points</em> and <em>+5% slash reach</em> (up to +50%), and it lasts 5 s. Chain tricks between kills to keep it"><em>コンボ</em>が大事：1コンボごとに<em>得点+20%</em>・<em>斬れる範囲+5%</em>（最大+50%）、5秒続く。退治の合間に技をつないで切らさないように</li>
+      <li data-en="Inside a giant yokai its body turns see-through">大妖怪の体の中に入ると、体が半透明になって周りが見える</li>
     </ul>
     <h2 data-en="Scoring">得点</h2>
     <dl>
@@ -1300,6 +1302,7 @@ document.addEventListener('gesturestart', e => e.preventDefault());
 // ---------- UI ----------
 const $ = id => document.getElementById(id);
 let popT = 0;
+const YK_COMBO = 0.2, ykReach = () => 1 + Math.min(0.5, combo * 0.05);   // yokai hunt: each combo = +20% points and +5% slash reach (max +50%)
 const YK_SLAY = new Set(['小妖怪', '弱点斬り', '大妖怪討伐']);
 function bonus(pts, label, gold, spinN) {
   if (state !== 'play' || !feat(BONUS_FEAT[label.replace(/^\d+/, '')] || 'x')) return;
@@ -1307,7 +1310,7 @@ function bonus(pts, label, gold, spinN) {
     comboHit(); const d = document.createElement('div'); d.textContent = labelT(label.replace(/^\d+/, '')) + J(' → コンボ', ' → COMBO');
     $('feed').appendChild(d); setTimeout(() => d.remove(), 1400); while ($('feed').children.length > 3) $('feed').firstChild.remove(); return;
   }
-  const rate = 1 + combo * 0.05;                         // combo bonus: +5% per current combo
+  const rate = 1 + combo * (mode === 'yokai' && !tut ? YK_COMBO : 0.05);   // combo bonus: +5% per current combo (+20% in yokai hunt)
   const total = isBig(pts) ? nMul(pts, rate) : Math.round(pts * rate);
   score = nAdd(score, total);
   const cat = /回転ジャンプ$/.test(label) ? '回転ジャンプ' : label; tutEvent('bonus', { label: cat });
@@ -1596,8 +1599,8 @@ $('rulesClose').addEventListener('click', () => { $('rules').hidden = true; $('t
 const VERSION = '1.3';
 const CHANGELOG = [
   { v: '1.3', date: '2026-12-02',
-    ja: ['新モード「妖怪退治」を追加（最初から遊べる、タイトルで選択）', '道中に一つ目の小妖怪、1000mごとに巨大な影の大妖怪（影入道・影提灯）が出現', '新しい操作はなし：光る目やお札のすぐ近くを通り抜けると自動で斬る', '大妖怪は高さ240mの超巨大サイズ。お札の弱点は8個から（倒すほど増えて最大16個）、全部斬ると討伐', '得点は退治のみ。ほかの技はコンボをつなぐ', '建物の間隔を少し広げた（全モード・全ステージ）'],
-    en: ['New mode: YOKAI HUNT (available from the start, pick it on the title screen)', 'Small one-eyed yokai along the way, and a giant shadow yokai (Kage-Nyudo, Shadow Lantern) every 1000 m', 'No new controls: swing close past a glowing eye or talisman to slash it', 'Giants stand 240 m tall. They start with 8 talisman weak spots (more on each later giant, up to 16); cut them all to slay one', 'Only slaying scores; other tricks keep your combo going', 'Buildings are spaced a little wider apart (all modes and stages)'] },
+    ja: ['新モード「妖怪退治」を追加（最初から遊べる、タイトルで選択）', '道中に一つ目の小妖怪、1000mごとに巨大な影の大妖怪（影入道・影提灯）が出現', '新しい操作はなし：光る目やお札のすぐ近くを通り抜けると自動で斬る', '大妖怪は高さ240mの超巨大サイズ。お札の弱点は8個から（倒すほど増えて最大16個）、全部斬ると討伐', '得点は退治のみ。ほかの技はコンボをつなぐ', '妖怪退治ではコンボが強力（1コンボごとに得点+20%・斬れる範囲+5%、5秒続く）', '大妖怪の体の中に入ると半透明になる', '建物の間隔を少し広げた（全モード・全ステージ）'],
+    en: ['New mode: YOKAI HUNT (available from the start, pick it on the title screen)', 'Small one-eyed yokai along the way, and a giant shadow yokai (Kage-Nyudo, Shadow Lantern) every 1000 m', 'No new controls: swing close past a glowing eye or talisman to slash it', 'Giants stand 240 m tall. They start with 8 talisman weak spots (more on each later giant, up to 16); cut them all to slay one', 'Only slaying scores; other tricks keep your combo going', 'In Yokai Hunt, combos are strong (+20% points and +5% slash reach per combo, lasting 5 s)', 'Giant yokai turn see-through when you fly inside them', 'Buildings are spaced a little wider apart (all modes and stages)'] },
   { v: '1.2', date: '2026-11-25',
     ja: ['新ステージ「夕暮れの港」を追加（どのモードでも合計10回遊ぶと解放、タイトルのメニュー上で選べる）', '港の建物は低め（高いビルなし）で、屋根つき倉庫・丸いタンク・L字ビル・段々ビル・コンテナなど形いろいろ', 'ゆっくり回るクレーン：先端にワイヤーを刺すと、刺したまま一緒に動く', '低く進む船：緑の甲板に着地すると休める（+500pt）。船は動き続けるので飛び立ちに注意', '船が通る水路は青い水で表示', 'ベスト記録はステージごとに保存。港の挑戦コードは H から始まる（例 HN-12345）'],
     en: ['New stage: SUNSET HARBOR (unlocks after 10 runs in any mode; pick it at the top of the title menu)', 'Harbor buildings are low (no towers) and come in many shapes: gabled warehouses, round tanks, L-shaped and stepped buildings, container stacks', 'Slowly turning cranes: hook the tip and it carries your wire along', 'Low ships: land on the green deck to rest (+500pt). The ship keeps moving, so time your take-off', 'Ship lanes are shown as blue water', 'Best scores are kept per stage. Harbor challenge codes start with H (e.g. HN-12345)'] },
@@ -1991,7 +1994,25 @@ function buildLantern() {                  // 影提灯: a giant floating shadow
   return { g, name: ['影提灯', 'SHADOW LANTERN'], bob: 1, base: -70, surf: y => 50 * Math.sqrt(Math.max(0.02, 1 - ((y - 80) / 67.5) ** 2)) };
 }
 const BOSS_TYPES = [buildNyudo(), buildLantern()];
-for (const b of BOSS_TYPES) { b.g.visible = false; scene.add(b.g); }
+// each boss gets its own copies of its materials, so it can turn see-through while the camera is inside it
+for (const b of BOSS_TYPES) {
+  const own = new Map(); b.mats = [];
+  b.g.traverse(o => { if (!o.material) return; if (!own.has(o.material)) { const m = o.material.clone(); m.userData.op = o.material.opacity; own.set(o.material, m); b.mats.push(m); } o.material = own.get(o.material); });
+  b.fade = 1; b.g.visible = false; scene.add(b.g);
+}
+// fade the boss when the camera gets into (or right next to) its body; otherwise everything on screen goes black
+function bossFade(dt) {
+  if (!boss) return;
+  const t = boss.t, d = Math.hypot(camera.position.x - boss.x, camera.position.z - boss.z);
+  const inside = (d - t.surf(Math.max(0, camera.position.y))) / 30;      // <0 inside the body, 0..1 the last 30 m outside it
+  const want = camera.position.y > 250 ? 1 : Math.max(0.12, Math.min(1, inside));
+  t.fade += (want - t.fade) * Math.min(1, dt * 6);
+  const faded = t.fade < 0.98;
+  for (const m of t.mats) {
+    if (m.transparent !== (faded || m.userData.op < 1)) { m.transparent = faded || m.userData.op < 1; m.needsUpdate = true; }
+    m.opacity = m.userData.op * t.fade; m.depthWrite = !faded && m.userData.op >= 1;
+  }
+}
 // weak-spot talismans: paper, red seal, glowing halo (instanced)
 const spPaper = new THREE.InstancedMesh(new THREE.BoxGeometry(5, 8, 0.5), ykPaper, SPOT_MAX);
 const spSeal = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 5.6, 0.6), ykSeal, SPOT_MAX);
@@ -2014,6 +2035,8 @@ function ykReset() {
   if (boss) boss.t.g.visible = false; boss = null;
   for (const m of [smBody, smRim, smEye, smHorn, smTail, spPaper, spSeal, spHalo]) m.count = 0;
   for (const s of slashes) s.m.visible = false;
+  if (isYokai()) comboTime = 5;                           // kills are spread out, so the combo lasts longer here
+  for (const b of BOSS_TYPES) b.fade = 1;
   ykPrev.copy(pos); $('yk').hidden = !isYokai(); $('ykArrow').hidden = true; ykHud();
 }
 function spawnSmall() {
@@ -2078,7 +2101,7 @@ function ykStep(dt) {
     const s = smalls[k]; s.age += dt;
     ykV.subVectors(ykS, s.p); ykV.y *= 0.4; const l = ykV.length(); if (l > 1) s.p.addScaledVector(ykV, Math.min(l, 6 * dt) / l);
     const dx = s.p.x - pos.x, dz = s.p.z - pos.z, d = Math.hypot(dx, s.p.y - pos.y, dz);
-    if (segDist(ykPrev, pos, s.p) < YK.SMALL_R) { smalls.splice(k, 1); stats.kills++; slashFx(s.p, false); bonus(YK.SMALL_PTS, '小妖怪', false); continue; }
+    if (segDist(ykPrev, pos, s.p) < YK.SMALL_R * ykReach()) { smalls.splice(k, 1); stats.kills++; slashFx(s.p, false); bonus(YK.SMALL_PTS, '小妖怪', false); continue; }
     if (d > 170 || s.age > 25 || dx * heading.x + dz * heading.z < -35) smalls.splice(k, 1);
   }
   // giant boss
@@ -2093,7 +2116,7 @@ function ykStep(dt) {
       g.position.set(B.x, B.t.base - YK.SINK * (1 - e) + (B.t.bob ? Math.sin(time * 1.1) * 4 : 0), B.z);
       if (B.st === 'stand') {
         for (const s of B.spots) {
-          if (!s.alive || segDist(ykPrev, pos, s.world) >= YK.SPOT_R) continue;
+          if (!s.alive || segDist(ykPrev, pos, s.world) >= YK.SPOT_R * ykReach()) continue;
           s.alive = false; B.left--; B.cut++; stats.spots++; slashFx(s.world, true); bonus(YK.SPOT_PTS, '弱点斬り', true);
           if (B.cut >= B.n && B.n >= B.want) { bossDefeated(); break; }
           ykHud();
@@ -2139,7 +2162,7 @@ function ykDraw(now) {
 function ykHud() {
   if (!isYokai()) return;
   const k = stats.kills + stats.spots;
-  $('ykK').textContent = J('撃破 ', 'KILLS ') + k;
+  $('ykK').textContent = J('撃破 ', 'KILLS ') + k + (combo > 0 ? J(' ・ 得点×', ' · PTS ×') + (1 + combo * YK_COMBO).toFixed(1) + J(' ・ 斬撃範囲+', ' · REACH +') + Math.round((ykReach() - 1) * 100) + '%' : '');
   if (boss && boss.st !== 'die') { $('ykB').textContent = J(boss.t.name[0] + ' 弱点 残り ', boss.t.name[1] + ' · WEAK SPOTS ') + (boss.want - boss.cut) + ' / ' + boss.want; $('yk').classList.add('boss'); }
   else { $('ykB').textContent = J('次の大妖怪まで ', 'NEXT BOSS IN ') + Math.max(0, Math.ceil(nextBoss - pathDist)) + ' m'; $('yk').classList.remove('boss'); }
 }
@@ -2194,7 +2217,7 @@ function frame(now) {
   for (const s of ['L', 'R']) { const m = ropes[s].mark; if (m.visible) { m.rotation.y += dt * 3; m.scale.setScalar(1 + 0.15 * Math.sin(now / 120)); } }
 
   if (world === 'harbor') { if (state !== 'play' && !paused) { wT += dt; updateShips(pos.x, pos.z); } drawMovers(); }
-  drawItems(now); updateTint(dt); ykDraw(now); updateSlashes(dt);
+  drawItems(now); updateTint(dt); ykDraw(now); updateSlashes(dt); bossFade(dt);
   { const show = mode === 'yokai' && !tut && state !== 'title'; $('yk').hidden = !show; if (show) ykHud(); }
   // ropes
   for (const s of ['L', 'R']) {
