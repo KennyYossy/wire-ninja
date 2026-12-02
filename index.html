@@ -227,7 +227,7 @@ body.harbor .overlay#title{background:rgba(40,14,28,.55)}
 .bests{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.bests div{max-width:none;padding:7px 2px}.bests .sc b{font-size:16px}.bests .sc i{display:block;font-style:normal;font-size:9px;line-height:1.3;color:var(--ink);word-break:break-all;margin-top:2px}.bests small{font-size:10px;letter-spacing:0}
 .go.kyoku{background:linear-gradient(90deg,#ff3040,#ffd23a,#ff3fb4,#ff3040);background-size:300% 100%;animation:superbg 1.2s linear infinite;color:#fff;-webkit-text-stroke:.6px #400;box-shadow:0 0 30px rgba(255,48,64,.7)}
 .go.yokai{background:linear-gradient(90deg,#1c0a33,#5a1f99,#1c0a33);color:#ffe7a0;border:1px solid #b07aff;box-shadow:0 0 22px rgba(154,76,255,.55)}
-#yk{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 104px);transform:translateX(-50%);max-width:44vw;text-align:center;pointer-events:none;line-height:1.25}
+#yk{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 104px);transform:translateX(-50%);width:max-content;max-width:72vw;text-align:center;pointer-events:none;line-height:1.25}
 #yk b{display:block;font:700 13px var(--body);color:#d9b8ff;text-shadow:0 0 8px rgba(154,76,255,.9)}
 #yk.boss b{color:#ffd23a;text-shadow:0 0 8px rgba(255,210,58,.7);letter-spacing:.04em}
 #yk small{font:700 11px var(--display);color:var(--dim);letter-spacing:.1em}
@@ -365,11 +365,11 @@ body.harbor .overlay#title{background:rgba(40,14,28,.55)}
     <ul>
       <li data-en="Giant <em>shadow yokai</em> haunt the city. Small one-eyed yokai drift in along the way, and a <em>giant yokai</em> rises every 1000 m">街に<em>影の妖怪</em>が出る。道中に一つ目の小妖怪、1000mごとに<em>大妖怪</em>が現れる</li>
       <li data-en="No new controls: <em>swing close past a small yokai's yellow eye or a talisman</em> and you slash it automatically (a giant's red eye can't be cut)"><em>小妖怪の黄色い目やお札のすぐ近くを通り抜ける</em>と自動で斬る（操作はいつもと同じ。大妖怪の赤い目は斬れない）</li>
-      <li data-en="Giant yokai are 240 m tall. Their weak spots are glowing talismans on the body along the avenues (8 at first, up to 16). Cut them all to win. If you fly past, or cut every talisman on reach, it sinks into the shadows and rises again ahead">大妖怪は高さ240m。弱点は大通りに面した体に貼られた光るお札（最初8個、最大16個）。全部斬ると討伐。通り過ぎたり、届くお札を斬り終えると影に沈んで前方に現れ直す</li>
-      <li data-en="Yokai bodies are shadows and never crash you, but buildings and the ground still do">妖怪の体は影なのでぶつかっても平気。ビルや地面はいつも通りゲームオーバー</li>
+      <li data-en="Giant yokai are 240 m tall. Their weak spots are glowing talismans floating all around the body (8 at first, up to 16). Cut them all to win. If you fly past, or cut every talisman on reach, it sinks into the shadows and rises again ahead">大妖怪は高さ240m。弱点は体のまわりをぐるりと囲む光るお札（最初8個、最大16個）。全部斬ると討伐。通り過ぎたり、届くお札を斬り終えると影に沈んで前方に現れ直す</li>
+      <li data-en="Yokai never crash you (small ones are shadows, giants bounce you off their barrier), but buildings and the ground still do">妖怪にぶつかってもゲームオーバーにはならない（小妖怪は影、大妖怪は結界で跳ね返る）。ビルや地面はいつも通りゲームオーバー</li>
       <li data-en="Score comes only from slaying: small yokai 500pt, weak spot 1000pt, giant 5000pt × its number. Other tricks don't score but keep your combo going">得点は退治だけ：小妖怪 500pt・弱点 1000pt・大妖怪 5000pt×何体目か。ほかの技は得点なしだがコンボがつながる</li>
       <li data-en="<em>Combo</em> matters here: each combo gives <em>+20% points</em> and <em>+5% slash reach</em> (up to +50%), and it lasts 5 s. Chain tricks between kills to keep it"><em>コンボ</em>が大事：1コンボごとに<em>得点+20%</em>・<em>斬れる範囲+5%</em>（最大+50%）、5秒続く。退治の合間に技をつないで切らさないように</li>
-      <li data-en="Inside a giant yokai its body turns see-through">大妖怪の体の中に入ると、体が半透明になって周りが見える</li>
+      <li data-en="A giant yokai is wrapped in a faint <em>barrier</em>. Touching it bounces you back out (it never ends the run). Cut the talismans from outside">大妖怪のまわりにはうっすら光る<em>結界</em>がある。当たると外へ跳ね返される（ゲームオーバーにはならない）。お札は結界の外側から斬れる</li>
     </ul>
     <h2 data-en="Scoring">得点</h2>
     <dl>
@@ -1599,8 +1599,8 @@ $('rulesClose').addEventListener('click', () => { $('rules').hidden = true; $('t
 const VERSION = '1.3';
 const CHANGELOG = [
   { v: '1.3', date: '2026-12-02',
-    ja: ['新モード「妖怪退治」を追加（最初から遊べる、タイトルで選択）', '道中に一つ目の小妖怪、1000mごとに巨大な影の大妖怪（影入道・影提灯）が出現', '新しい操作はなし：光る目やお札のすぐ近くを通り抜けると自動で斬る', '大妖怪は高さ240mの超巨大サイズ。お札の弱点は8個から（倒すほど増えて最大16個）、全部斬ると討伐', '得点は退治のみ。ほかの技はコンボをつなぐ', '妖怪退治ではコンボが強力（1コンボごとに得点+20%・斬れる範囲+5%、5秒続く）', '大妖怪の体の中に入ると半透明になる', '建物の間隔を少し広げた（全モード・全ステージ）'],
-    en: ['New mode: YOKAI HUNT (available from the start, pick it on the title screen)', 'Small one-eyed yokai along the way, and a giant shadow yokai (Kage-Nyudo, Shadow Lantern) every 1000 m', 'No new controls: swing close past a glowing eye or talisman to slash it', 'Giants stand 240 m tall. They start with 8 talisman weak spots (more on each later giant, up to 16); cut them all to slay one', 'Only slaying scores; other tricks keep your combo going', 'In Yokai Hunt, combos are strong (+20% points and +5% slash reach per combo, lasting 5 s)', 'Giant yokai turn see-through when you fly inside them', 'Buildings are spaced a little wider apart (all modes and stages)'] },
+    ja: ['新モード「妖怪退治」を追加（最初から遊べる、タイトルで選択）', '道中に一つ目の小妖怪、1000mごとに巨大な影の大妖怪（影入道・影提灯）が出現', '新しい操作はなし：光る目やお札のすぐ近くを通り抜けると自動で斬る', '大妖怪は高さ240mの超巨大サイズ。体のまわりをぐるりと囲むお札の弱点は8個から（倒すほど増えて最大16個）、全部斬ると討伐', '得点は退治のみ。ほかの技はコンボをつなぐ', '妖怪退治ではコンボが強力（1コンボごとに得点+20%・斬れる範囲+5%、5秒続く）', '大妖怪のまわりに結界：当たると外へ跳ね返る（ゲームオーバーにはならない）。カメラが体に入ったときは半透明になる', '建物の間隔を少し広げた（全モード・全ステージ）'],
+    en: ['New mode: YOKAI HUNT (available from the start, pick it on the title screen)', 'Small one-eyed yokai along the way, and a giant shadow yokai (Kage-Nyudo, Shadow Lantern) every 1000 m', 'No new controls: swing close past a glowing eye or talisman to slash it', 'Giants stand 240 m tall. They start with 8 talisman weak spots ringed around the body (more on each later giant, up to 16); cut them all to slay one', 'Only slaying scores; other tricks keep your combo going', 'In Yokai Hunt, combos are strong (+20% points and +5% slash reach per combo, lasting 5 s)', 'Giant yokai are wrapped in a barrier that bounces you back out (never a game over); they turn see-through if the camera gets inside', 'Buildings are spaced a little wider apart (all modes and stages)'] },
   { v: '1.2', date: '2026-11-25',
     ja: ['新ステージ「夕暮れの港」を追加（どのモードでも合計10回遊ぶと解放、タイトルのメニュー上で選べる）', '港の建物は低め（高いビルなし）で、屋根つき倉庫・丸いタンク・L字ビル・段々ビル・コンテナなど形いろいろ', 'ゆっくり回るクレーン：先端にワイヤーを刺すと、刺したまま一緒に動く', '低く進む船：緑の甲板に着地すると休める（+500pt）。船は動き続けるので飛び立ちに注意', '船が通る水路は青い水で表示', 'ベスト記録はステージごとに保存。港の挑戦コードは H から始まる（例 HN-12345）'],
     en: ['New stage: SUNSET HARBOR (unlocks after 10 runs in any mode; pick it at the top of the title menu)', 'Harbor buildings are low (no towers) and come in many shapes: gabled warehouses, round tanks, L-shaped and stepped buildings, container stacks', 'Slowly turning cranes: hook the tip and it carries your wire along', 'Low ships: land on the green deck to rest (+500pt). The ship keeps moving, so time your take-off', 'Ship lanes are shown as blue water', 'Best scores are kept per stage. Harbor challenge codes start with H (e.g. HN-12345)'] },
@@ -1956,7 +1956,7 @@ const ZAXIS = new THREE.Vector3(0, 0, 1), XAXIS = new THREE.Vector3(1, 0, 0);
 // Weak spots (paper talismans) are not part of the body: they are placed in the world on the body's surface,
 // along the four avenues that meet at the boss's crossing and at heights you can swing at (14-70 m),
 // skipping any spot that would sit inside a building. All spots share 3 instanced meshes.
-const BOSS_SCALE = 5, SPOT_HEIGHTS = [30, 48, 16, 66], SPOT_LAT = [-9, 9, 3, -3], SPOT_MAX = 16;
+const BOSS_SCALE = 5, SPOT_HEIGHTS = [34, 52, 20, 70, 88], SPOT_MAX = 16;
 function ykPart(g, geo, x, y, z, rz, rimAdd) {
   const m = new THREE.Mesh(geo, ykShadow); m.position.set(x, y, z); if (rz) m.rotation.z = rz; g.add(m);
   geo.computeBoundingBox(); const bb = geo.boundingBox, sx = bb.max.x - bb.min.x, sy = bb.max.y - bb.min.y, sz = bb.max.z - bb.min.z, a = rimAdd || 0.5;
@@ -1977,7 +1977,7 @@ function buildNyudo() {                    // 影入道: a giant one-eyed shadow
   ykEye(g, 0, 40.5, 6.4, 2.5);
   g.scale.setScalar(BOSS_SCALE);
   // surface radius at world height y (robe: 45 m at the hem, 25 m at the shoulders)
-  return { g, name: ['影入道', 'KAGE-NYUDO'], bob: 0, base: 0, surf: y => 45 - 20 * Math.min(1, y / 170) };
+  return { g, name: ['影入道', 'KAGE-NYUDO'], bob: 0, base: 0, wall: [0, 170], surf: y => 45 - 20 * Math.min(1, y / 170) };
 }
 function buildLantern() {                  // 影提灯: a giant floating shadow lantern with glowing ribs and a lolling tongue
   const g = new THREE.Group();
@@ -1991,7 +1991,7 @@ function buildLantern() {                  // 影提灯: a giant floating shadow
   ykEye(g, 0, 34.5, 9.6, 2.5);
   g.scale.setScalar(BOSS_SCALE);
   // floats low: bottom cap ~9 m above the ground, body centre at 80 m, 50 m wide and 67.5 m tall (half sizes)
-  return { g, name: ['影提灯', 'SHADOW LANTERN'], bob: 1, base: -70, surf: y => 50 * Math.sqrt(Math.max(0.02, 1 - ((y - 80) / 67.5) ** 2)) };
+  return { g, name: ['影提灯', 'SHADOW LANTERN'], bob: 1, base: -70, wall: [13, 147], surf: y => 50 * Math.sqrt(Math.max(0.02, 1 - ((y - 80) / 67.5) ** 2)) };
 }
 const BOSS_TYPES = [buildNyudo(), buildLantern()];
 // each boss gets its own copies of its materials, so it can turn see-through while the camera is inside it
@@ -1999,6 +1999,31 @@ for (const b of BOSS_TYPES) {
   const own = new Map(); b.mats = [];
   b.g.traverse(o => { if (!o.material) return; if (!own.has(o.material)) { const m = o.material.clone(); m.userData.op = o.material.opacity; own.set(o.material, m); b.mats.push(m); } o.material = own.get(o.material); });
   b.fade = 1; b.g.visible = false; scene.add(b.g);
+}
+// barrier (結界): a faint glowing shell just inside the talismans; touching it bounces you back out
+const wallMat = new THREE.MeshBasicMaterial({ color: 0xb070ff, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+BOSS_TYPES[0].wallMesh = new THREE.Mesh(new THREE.CylinderGeometry(25, 45, 170, 40, 1, true), wallMat); BOSS_TYPES[0].wallY = 85;
+{ const gg = new THREE.SphereGeometry(1, 40, 20); gg.scale(50, 67.5, 50); BOSS_TYPES[1].wallMesh = new THREE.Mesh(gg, wallMat); BOSS_TYPES[1].wallY = 80; }
+for (const b of BOSS_TYPES) { b.wallMesh.visible = false; scene.add(b.wallMesh); }
+let wallGlow = 0, wallCD = 0;
+function bossWall(dt) {
+  wallGlow = Math.max(0, wallGlow - dt * 2.5); wallCD -= dt;
+  for (const b of BOSS_TYPES) b.wallMesh.visible = !!boss && boss.t === b && isYokai();
+  if (!boss || !isYokai()) return;
+  const t = boss.t, up = boss.st === 'stand' ? 1 : boss.st === 'rise' ? Math.max(0, boss.k * 3 - 2) : 0;
+  t.wallMesh.position.set(boss.x, t.g.position.y - t.base + t.wallY, boss.z);
+  // faint, and fainter still when the camera is inside the shell, so it never washes over the whole screen
+  const camIn = Math.hypot(camera.position.x - boss.x, camera.position.z - boss.z) < t.surf(Math.max(0, camera.position.y));
+  wallMat.opacity = up * (0.06 + 0.02 * Math.sin(time * 3) + wallGlow * 0.12) * (camIn ? 0.3 : 1);
+  if (up < 1 || state !== 'play' || pos.y < t.wall[0] || pos.y > t.wall[1]) return;
+  const dx = pos.x - boss.x, dz = pos.z - boss.z, d = Math.hypot(dx, dz), R = t.surf(pos.y) - 0.5;
+  if (d >= R) return;
+  const nx = d > 0.01 ? dx / d : -heading.x, nz = d > 0.01 ? dz / d : -heading.z;
+  pos.x = boss.x + nx * R; pos.z = boss.z + nz * R;
+  const vr = vel.x * nx + vel.z * nz;
+  if (vr < 8) { const k = 8 - vr + Math.max(0, -vr) * 0.6; vel.x += nx * k; vel.z += nz * k; }   // bounce out, at least 8 m/s
+  wallGlow = 1;
+  if (wallCD <= 0) { wallCD = 0.6; shakeT = Math.max(shakeT, 0.12); ykS.set(pos.x - nx, pos.y, pos.z - nz); burst(ykS, 20, 8); pop(J('結界！', 'BARRIER!')); }
 }
 // fade the boss when the camera gets into (or right next to) its body; otherwise everything on screen goes black
 function bossFade(dt) {
@@ -2010,7 +2035,9 @@ function bossFade(dt) {
   const faded = t.fade < 0.98;
   for (const m of t.mats) {
     if (m.transparent !== (faded || m.userData.op < 1)) { m.transparent = faded || m.userData.op < 1; m.needsUpdate = true; }
-    m.opacity = m.userData.op * t.fade; m.depthWrite = !faded && m.userData.op >= 1;
+    // the purple outline shells are back faces: once the body is see-through they would tint the whole screen, so they vanish first
+    const f = m.side === THREE.BackSide ? (faded ? 0 : 1) : t.fade;
+    m.opacity = m.userData.op * f; m.depthWrite = !faded && m.userData.op >= 1;
   }
 }
 // weak-spot talismans: paper, red seal, glowing halo (instanced)
@@ -2062,19 +2089,24 @@ function bossPlace(ahead) {
 }
 // lay the boss's weak spots: along the 4 avenues from its crossing, on the body surface, in open air only
 function bossSpots() {
-  const B = boss, cand = [];
-  SPOT_HEIGHTS.forEach((y, h) => {
-    const r = B.t.surf(y) + 1, lat = SPOT_LAT[h];             // spread sideways across the avenue so they don't stack in one column
-    for (const [dx, dz] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
-      const x = B.x + dx * r - dz * lat, z = B.z + dz * r + dx * lat;
-      if (!solidAt(x, z, y, 6)) cand.push({ x, y, z, dx, dz });
+  // all the way around the body: 16 directions x several heights, floating just outside the barrier.
+  // Spots inside buildings are skipped; the rest are dealt out one direction at a time so they ring the boss.
+  const B = boss, dirs = [], fa = Math.atan2(pos.z - B.z, pos.x - B.x);
+  for (let a = 0; a < 16; a++) {
+    const ang = fa + a * Math.PI * 2 / 16, dx = Math.cos(ang), dz = Math.sin(ang), list = [];
+    for (const y of SPOT_HEIGHTS) {
+      const r = B.t.surf(y) + 3, x = B.x + dx * r, z = B.z + dz * r;
+      if (y >= B.t.wall[0] - 4 && !solidAt(x, z, y, 6)) list.push({ x, y, z, dx, dz });
     }
-  });
-  // put the side facing you first, so the first pass always has something to cut
-  const fx = pos.x - B.x, fz = pos.z - B.z;
-  cand.sort((a, b) => (b.dx * fx + b.dz * fz) - (a.dx * fx + a.dz * fz));
-  const n = Math.min(cand.length, B.want - B.cut);
-  B.spots = cand.slice(0, n).map(c => ({ world: new THREE.Vector3(c.x, c.y, c.z), q: new THREE.Quaternion().setFromUnitVectors(ZAXIS, T.set(c.dx, 0, c.dz)), alive: true }));
+    // vary the height from one direction to the next
+    if (list.length) { const k = a % list.length; dirs.push(list.slice(k).concat(list.slice(0, k))); }
+  }
+  // deal directions in golden-ratio order: any count of spots ends up spread evenly round the boss, starting with the side facing you
+  const order = dirs.map((d, k) => k).sort((a, b) => (a * 0.618034) % 1 - (b * 0.618034) % 1);
+  const cand = [], need = B.want - B.cut;
+  for (let pass = 0; cand.length < need && pass < SPOT_HEIGHTS.length; pass++)
+    for (const k of order) { const L = dirs[k]; if (pass < L.length && cand.length < need) cand.push(L[pass]); }
+  B.spots = cand.map(c => ({ world: new THREE.Vector3(c.x, c.y, c.z), q: new THREE.Quaternion().setFromUnitVectors(ZAXIS, T.set(c.dx, 0, c.dz)), alive: true }));
   B.n = B.cut + B.spots.length; B.left = B.spots.length;
 }
 function bossRise() {
@@ -2196,7 +2228,7 @@ function frame(now) {
     time += dt;
     const sub = Math.ceil(dt / (1 / 120));
     for (let k = 0; k < sub && state === 'play'; k++) step(dt / sub);
-    ykStep(dt);
+    ykStep(dt); bossWall(dt);
     // keep trying to attach while a side is held
     for (const s of ['L', 'R']) if (held[s] && !ropes[s].on && state === 'play') attach(s);
     maxDist = Math.max(maxDist, Math.hypot(pos.x, pos.z - 8));
