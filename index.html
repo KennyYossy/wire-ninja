@@ -226,6 +226,13 @@ body.harbor .overlay#title{background:rgba(40,14,28,.55)}
 .bests small{white-space:nowrap}
 .bests{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.bests div{max-width:none;padding:7px 2px}.bests .sc b{font-size:16px}.bests .sc i{display:block;font-style:normal;font-size:9px;line-height:1.3;color:var(--ink);word-break:break-all;margin-top:2px}.bests small{font-size:10px;letter-spacing:0}
 .go.kyoku{background:linear-gradient(90deg,#ff3040,#ffd23a,#ff3fb4,#ff3040);background-size:300% 100%;animation:superbg 1.2s linear infinite;color:#fff;-webkit-text-stroke:.6px #400;box-shadow:0 0 30px rgba(255,48,64,.7)}
+.go.yokai{background:linear-gradient(90deg,#1c0a33,#5a1f99,#1c0a33);color:#ffe7a0;border:1px solid #b07aff;box-shadow:0 0 22px rgba(154,76,255,.55)}
+#yk{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 104px);transform:translateX(-50%);width:max-content;max-width:72vw;text-align:center;pointer-events:none;line-height:1.25}
+#yk b{display:block;font:700 13px var(--body);color:#d9b8ff;text-shadow:0 0 8px rgba(154,76,255,.9)}
+#yk.boss b{color:#ffd23a;text-shadow:0 0 8px rgba(255,210,58,.7);letter-spacing:.04em}
+#yk small{font:700 11px var(--display);color:var(--dim);letter-spacing:.1em}
+#ykArrow{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;will-change:transform}
+#ykArrow::before{content:"";position:absolute;left:-15px;top:-15px;width:30px;height:30px;background:#ffd23a;clip-path:polygon(0 10%,100% 50%,0 90%,25% 50%);filter:drop-shadow(0 0 6px rgba(255,210,58,.9))}
 .hint{margin:4px 0 0;font-size:12px;color:var(--dim)}
 .warn{margin:2px 0 0;font-size:11px;line-height:1.5;color:#ffb070;border:1px solid rgba(255,176,112,.35);border-radius:10px;padding:6px 10px}
 .rulecard{max-height:calc(100dvh - 32px);overflow-y:auto;text-align:left;align-items:stretch;gap:8px;padding:4px 2px}
@@ -293,6 +300,8 @@ body.harbor .overlay#title{background:rgba(40,14,28,.55)}
 <div id="flash"></div>
 <div id="spin" hidden><i id="spinRank">GOOD</i><b id="spinN">1</b><small data-en="SPIN">回転</small><em id="spinPts">+200</em></div>
 <div id="pop"></div>
+<div id="yk" hidden><b id="ykB"></b><small id="ykK"></small></div>
+<div id="ykArrow" hidden></div>
 <div id="warn" data-en="TOO LOW!">低すぎる！</div>
 <div id="paused" hidden data-en="PAUSED">一時停止中</div>
 <div class="reticle L" id="retL" hidden><i></i><b></b><span>L</span></div>
@@ -320,6 +329,7 @@ body.harbor .overlay#title{background:rgba(40,14,28,.55)}
       <button class="go" id="start" type="button" data-en="START">スタート</button>
       <div class="row2"><button class="go dopa" id="startDopa" type="button">ドパガキ<small>アイテム5倍</small></button><button class="go dopa super" id="startSuper" type="button">超ドパガキ<small>アイテム10倍</small></button></div>
       <button class="go dopa kyoku" id="startKyoku" type="button">極ドパガキ<small>金20倍・青銀10倍</small></button>
+      <button class="go yokai" id="startYokai" type="button">妖怪退治<small>影の大妖怪を斬れ</small></button>
       <div class="row2">
         <button class="ghost" id="tutStart" type="button" data-en="Tutorial">チュートリアル</button>
         <button class="ghost" id="rulesBtn" type="button" data-en="How to play">遊び方・得点</button>
@@ -350,6 +360,16 @@ body.harbor .overlay#title{background:rgba(40,14,28,.55)}
       <li data-en="<em>Cranes</em> slowly turn their arms. Your wire hooks onto the red light at the tip, and keeps moving with it"><em>クレーン</em>は腕がゆっくり回る。先端の赤いランプにワイヤーが刺さり、刺したまま一緒に動く</li>
       <li data-en="Land on the green deck of a <em>ship</em> to rest. The ship keeps sailing, so plan your take-off">低く進む<em>船</em>の緑の甲板に着地すると休める。船は動き続けるので、飛び立つタイミングに注意</li>
       <li data-en="Falling into the sea, or hitting a crane or a ship, is game over">海に落ちたり、クレーンや船にぶつかったらゲームオーバー</li>
+    </ul>
+    <h2 data-en="Yokai Hunt mode">妖怪退治モード</h2>
+    <ul>
+      <li data-en="Giant <em>shadow yokai</em> haunt the city. Small one-eyed yokai drift in along the way, and a <em>giant yokai</em> rises every 1000 m">街に<em>影の妖怪</em>が出る。道中に一つ目の小妖怪、1000mごとに<em>大妖怪</em>が現れる</li>
+      <li data-en="No new controls: <em>swing close past a small yokai's yellow eye or a talisman</em> and you slash it automatically (a giant's red eye can't be cut)"><em>小妖怪の黄色い目やお札のすぐ近くを通り抜ける</em>と自動で斬る（操作はいつもと同じ。大妖怪の赤い目は斬れない）</li>
+      <li data-en="Giant yokai are 240 m tall. Their weak spots are glowing talismans floating all around the body (8 at first, up to 16). Cut them all to win. If you fly past, or cut every talisman on reach, it sinks into the shadows and rises again ahead">大妖怪は高さ240m。弱点は体のまわりをぐるりと囲む光るお札（最初8個、最大16個）。全部斬ると討伐。通り過ぎたり、届くお札を斬り終えると影に沈んで前方に現れ直す</li>
+      <li data-en="Yokai never crash you (small ones are shadows, giants bounce you off their barrier), but buildings and the ground still do">妖怪にぶつかってもゲームオーバーにはならない（小妖怪は影、大妖怪は結界で跳ね返る）。ビルや地面はいつも通りゲームオーバー</li>
+      <li data-en="Score comes only from slaying: small yokai 500pt, weak spot 1000pt, giant 5000pt × its number. Other tricks don't score but keep your combo going">得点は退治だけ：小妖怪 500pt・弱点 1000pt・大妖怪 5000pt×何体目か。ほかの技は得点なしだがコンボがつながる</li>
+      <li data-en="<em>Combo</em> matters here: each combo gives <em>+20% points</em> and <em>+5% slash reach</em> (up to +50%), and it lasts 5 s. Chain tricks between kills to keep it"><em>コンボ</em>が大事：1コンボごとに<em>得点+20%</em>・<em>斬れる範囲+5%</em>（最大+50%）、5秒続く。退治の合間に技をつないで切らさないように</li>
+      <li data-en="A giant yokai is wrapped in a faint <em>barrier</em>. Touching it bounces you back out (it never ends the run). Cut the talismans from outside">大妖怪のまわりにはうっすら光る<em>結界</em>がある。当たると外へ跳ね返される（ゲームオーバーにはならない）。お札は結界の外側から斬れる</li>
     </ul>
     <h2 data-en="Scoring">得点</h2>
     <dl>
@@ -443,7 +463,7 @@ let jetCD = 0, jetT = 0;
 const jetDir = new THREE.Vector3();
 let onRoof = null, flip = null, score = 0, pathDist = 0, nearCD = 0, lastNear = null;
 const WHITE = new THREE.Color(0xffffff);
-const CELL = 36, VIEW_CELLS = 8, MAXV = 55, REEL = 1.5, AIM_FWD = 45, AIM_UP = 30;
+const CELL = 40, VIEW_CELLS = 8, MAXV = 55, REEL = 1.5, AIM_FWD = 45, AIM_UP = 30;
 
 // ---------- renderer / scene ----------
 const canvas = document.getElementById('game');
@@ -893,7 +913,7 @@ function drawItems(now) {
   for (const k in itemInst) { const inst = itemInst[k]; inst.body.count = inst.ring.count = cnt[k]; inst.body.instanceMatrix.needsUpdate = inst.ring.instanceMatrix.needsUpdate = true; }
 }
 const itemKind = u => u < GOLD_SHARE ? 'gold' : u < GOLD_SHARE + SILVER_SHARE ? 'silver' : 'blue';
-const ITEM_RATE = 0.316, MODE_MUL = { normal: 1, dopa: 5, super: 10, kyoku: 20 };
+const ITEM_RATE = 0.316, MODE_MUL = { normal: 1, dopa: 5, super: 10, kyoku: 20, yokai: 1 };
 // 極ドパガキ: gold x20, blue and silver x10 (same as 超ドパガキ)
 const KYOKU_OTHER = 10;
 const modeRate = () => mode === 'kyoku' ? KYOKU_OTHER * (1 - GOLD_SHARE) + MODE_MUL.kyoku * GOLD_SHARE : MODE_MUL[mode];
@@ -1064,17 +1084,17 @@ const UP = new THREE.Vector3(0, 1, 0);
 const pos = new THREE.Vector3(), vel = new THREE.Vector3(), heading = new THREE.Vector3(0, 0, -1), camHead = new THREE.Vector3(0, 0, -1);
 let state = 'title', best = 0, maxDist = 0, time = 0, lastSide = null;
 let mode = 'normal';                                      // 'normal' | 'dopa' (items x5) | 'super' (x10), each keeps its own best
-const BEST_KEY = { normal: 'wc-best-pt', dopa: 'wc-best-pt-dopa', super: 'wc-best-pt-super', kyoku: 'wc-best-pt-kyoku' };
+const BEST_KEY = { normal: 'wc-best-pt', dopa: 'wc-best-pt-dopa', super: 'wc-best-pt-super', kyoku: 'wc-best-pt-kyoku', yokai: 'wc-best-pt-yokai' };
 const bestKey = (w, m) => BEST_KEY[m] + (w === 'harbor' ? '-harbor' : '');   // each stage keeps its own bests
-const bestsBy = { city: { normal: 0, dopa: 0, super: 0, kyoku: 0 }, harbor: { normal: 0, dopa: 0, super: 0, kyoku: 0 } };
+const bestsBy = { city: { normal: 0, dopa: 0, super: 0, kyoku: 0, yokai: 0 }, harbor: { normal: 0, dopa: 0, super: 0, kyoku: 0, yokai: 0 } };
 let bests = bestsBy.city, lastShip = null;
 let lang = 'ja'; try { lang = localStorage.getItem('wc-lang') || ((navigator.language || '').toLowerCase().startsWith('ja') ? 'ja' : 'en'); } catch (e) { lang = (navigator.language || '').toLowerCase().startsWith('ja') ? 'ja' : 'en'; }
 const isEN = () => lang === 'en', J = (ja, en) => lang === 'en' ? en : ja;
-const MODE_NAME_JA = { normal: '', dopa: 'ドパガキ', super: '超ドパガキ', kyoku: '極ドパガキ' };
-const MODE_NAME_EN = { normal: '', dopa: 'DOPA KID', super: 'SUPER DOPA', kyoku: 'MAX DOPA' };
+const MODE_NAME_JA = { normal: '', dopa: 'ドパガキ', super: '超ドパガキ', kyoku: '極ドパガキ', yokai: '妖怪退治' };
+const MODE_NAME_EN = { normal: '', dopa: 'DOPA KID', super: 'SUPER DOPA', kyoku: 'MAX DOPA', yokai: 'YOKAI HUNT' };
 const MODE_NAME = new Proxy({}, { get: (o, k) => (lang === 'en' ? MODE_NAME_EN : MODE_NAME_JA)[k] });
 const STAGE_NAME = new Proxy({}, { get: (o, k) => k === 'harbor' ? J('夕暮れの港', 'SUNSET HARBOR') : J('夜の街', 'NIGHT CITY') });
-const LABEL_EN = { 'アイテム': 'ITEM', '橋くぐり': 'BRIDGE DIVE', '橋に着地': 'BRIDGE LANDING', 'すれすれ': 'CLOSE CALL', 'Wスレスレ': 'DOUBLE CLOSE CALL', '地面すれすれ': 'GROUND SKIM', '着地': 'LANDING', '船に着地': 'SHIP LANDING', '回転ジャンプ': 'SPIN JUMP', 'バックフリップ': 'BACKFLIP',
+const LABEL_EN = { '小妖怪': 'SMALL YOKAI', '弱点斬り': 'WEAK SPOT CUT', '大妖怪討伐': 'GIANT YOKAI SLAIN', 'アイテム': 'ITEM', '橋くぐり': 'BRIDGE DIVE', '橋に着地': 'BRIDGE LANDING', 'すれすれ': 'CLOSE CALL', 'Wスレスレ': 'DOUBLE CLOSE CALL', '地面すれすれ': 'GROUND SKIM', '着地': 'LANDING', '船に着地': 'SHIP LANDING', '回転ジャンプ': 'SPIN JUMP', 'バックフリップ': 'BACKFLIP',
   '地面に落下': 'Hit the ground', 'ビルに激突': 'Crashed into a building', '橋に激突': 'Crashed into a bridge', '海に落下': 'Fell into the sea', 'クレーンに激突': 'Crashed into a crane', '船に激突': 'Crashed into a ship' };
 function labelT(l) { if (lang !== 'en') return l; const m = /^(\d+)回転ジャンプ$/.exec(l); return m ? m[1] + 'x SPIN JUMP' : (LABEL_EN[l] || l); }
 function applyLang() {
@@ -1139,7 +1159,8 @@ function kanjiNum(n) {
   return out;
 }
 function setScore(el, n) { el.innerHTML = '<b>' + fmtFit(n, 7) + '</b>'; }
-function showBests() { if (typeof showStages === 'function') showStages(); if (typeof showLocks === 'function') showLocks(); if (typeof showChallenge === 'function') showChallenge(); setScore($('bestN'), bests.normal); setScore($('bestD'), bests.dopa); setScore($('bestS'), bests.super); setScore($('bestK'), bests.kyoku); }
+function showBests() { if (typeof showStages === 'function') showStages(); if (typeof showLocks === 'function') showLocks(); if (typeof showChallenge === 'function') showChallenge(); setScore($('bestN'), bests.normal); setScore($('bestD'), bests.dopa); setScore($('bestS'), bests.super); setScore($('bestK'), bests.kyoku);
+  const yb = $('startYokai'); yb.firstChild.textContent = MODE_NAME.yokai; yb.querySelector('small').textContent = J('影の大妖怪を斬れ', 'Slash giant shadow yokai') + (nGt(bests.yokai, 0) ? J(' ・ ベスト ', ' · BEST ') + fmtFit(bests.yokai, 9) : ''); }
 const held = { L: false, R: false };
 
 function reset() {
@@ -1150,6 +1171,7 @@ function reset() {
   for (const s of ['L', 'R']) { ropes[s].on = false; ropes[s].mesh.visible = false; ropes[s].crane = null; }
   builtCell = null; rebuildCity(pos.x, pos.z); updateShips(pos.x, pos.z);
   camera.position.copy(pos).addScaledVector(heading, -11).add(T.set(0, 4.5, 0));
+  ykReset();
 }
 
 // ---------- aiming ----------
@@ -1280,9 +1302,15 @@ document.addEventListener('gesturestart', e => e.preventDefault());
 // ---------- UI ----------
 const $ = id => document.getElementById(id);
 let popT = 0;
+const YK_COMBO = 0.2, ykReach = () => 1 + Math.min(0.5, combo * 0.05);   // yokai hunt: each combo = +20% points and +5% slash reach (max +50%)
+const YK_SLAY = new Set(['小妖怪', '弱点斬り', '大妖怪討伐']);
 function bonus(pts, label, gold, spinN) {
   if (state !== 'play' || !feat(BONUS_FEAT[label.replace(/^\d+/, '')] || 'x')) return;
-  const rate = 1 + combo * 0.05;                         // combo bonus: +5% per current combo
+  if (mode === 'yokai' && !tut && !YK_SLAY.has(label)) {   // yokai hunt: tricks score nothing, but keep the combo going
+    comboHit(); const d = document.createElement('div'); d.textContent = labelT(label.replace(/^\d+/, '')) + J(' → コンボ', ' → COMBO');
+    $('feed').appendChild(d); setTimeout(() => d.remove(), 1400); while ($('feed').children.length > 3) $('feed').firstChild.remove(); return;
+  }
+  const rate = 1 + combo * (mode === 'yokai' && !tut ? YK_COMBO : 0.05);   // combo bonus: +5% per current combo (+20% in yokai hunt)
   const total = isBig(pts) ? nMul(pts, rate) : Math.round(pts * rate);
   score = nAdd(score, total);
   const cat = /回転ジャンプ$/.test(label) ? '回転ジャンプ' : label; tutEvent('bonus', { label: cat });
@@ -1309,8 +1337,8 @@ function spinPts(n) {
 }
 // full rotations from a true angle (number or {lg})
 const spinCount = A => isBig(A) ? (A.lg - Math.log10(Math.PI * 2) < 15 ? Math.floor(Math.pow(10, A.lg) / (Math.PI * 2)) : { lg: A.lg - Math.log10(Math.PI * 2) }) : Math.floor(A / (Math.PI * 2));
-const stats = { distPts: 0, cat: {}, maxCombo: 0, maxSpin: 0, maxSpeed: 0, golds: 0, blues: 0, silvers: 0 };
-function resetStats() { stats.distPts = 0; stats.cat = {}; stats.maxCombo = 0; stats.maxSpin = 0; stats.maxSpeed = 0; stats.golds = 0; stats.blues = 0; stats.silvers = 0; }
+const stats = { distPts: 0, cat: {}, maxCombo: 0, maxSpin: 0, maxSpeed: 0, golds: 0, blues: 0, silvers: 0, kills: 0, spots: 0, bosses: 0 };
+function resetStats() { stats.distPts = 0; stats.cat = {}; stats.maxCombo = 0; stats.maxSpin = 0; stats.maxSpeed = 0; stats.golds = 0; stats.blues = 0; stats.silvers = 0; stats.kills = 0; stats.spots = 0; stats.bosses = 0; }
 let combo = 0, comboT = 0, comboMax = 10, comboTime = 3, accelMul = 1;
 function comboHit() {
   if (state !== 'play' || !feat('combo')) return;
@@ -1413,14 +1441,16 @@ function gameOver(why) {
                          : J('挑戦失敗… 目標 ' + fmtFit(challenge.score, 13) + ' pt まであと ' + fmtFit(nAdd(nSub(challenge.score, d), 1), 13) + ' pt', 'Challenge lost… ' + fmtFit(nAdd(nSub(challenge.score, d), 1), 13) + ' pt short of ' + fmtFit(challenge.score, 13) + ' pt'); } }
   $('best').innerHTML = isNew ? (nGt(prevBest, 0) ? J('前のベスト ', 'Previous best ') + fmtFit(prevBest, 13) + ' pt' : J('初めての記録', 'First record')) : J('ベスト ', 'Best ') + fmtFit(best, 13) + J(' pt（あと ', ' pt (') + fmtFit(nSub(best, d), 13) + J(' pt）', ' pt to go)');
   // breakdown
-  const order = ['アイテム', '橋くぐり', '橋に着地', '船に着地', 'すれすれ', 'Wスレスレ', '地面すれすれ', '着地', '回転ジャンプ', 'バックフリップ'];
-  const rows = [[J('移動距離 ', 'Distance ') + Math.floor(pathDist) + ' m', '', Math.round(stats.distPts)]];
+  const order = ['小妖怪', '弱点斬り', '大妖怪討伐', 'アイテム', '橋くぐり', '橋に着地', '船に着地', 'すれすれ', 'Wスレスレ', '地面すれすれ', '着地', '回転ジャンプ', 'バックフリップ'];
+  const ykRun = mode === 'yokai', rows = ykRun ? [] : [[J('移動距離 ', 'Distance ') + Math.floor(pathDist) + ' m', '', Math.round(stats.distPts)]];
   for (const k of order) if (stats.cat[k]) rows.push([labelT(k), '×' + stats.cat[k].n, stats.cat[k].pts]);
   const esc = t => String(t).replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[ch]);
   $('breakdown').innerHTML = rows.map(r => '<dt>' + esc(r[0]) + '</dt><dd class="n">' + r[1] + '</dd><dd class="v">' + fmtFit(r[2], 9) + '</dd>').join('')
     + '<dt class="total">' + J('合計', 'Total') + '</dt><dd class="total"></dd><dd class="total">' + fmtFit(d, 9) + '</dd>';
   const st = [[stats.maxCombo, J('最大コンボ', 'Max combo')], [stats.maxSpin ? fmtFit(stats.maxSpin, 7) + J('回転', 'x') : '-', J('最多回転', 'Most spins')], [Math.round(stats.maxSpeed * 3.6), J('最高 km/h', 'Top km/h')],
               [stats.blues, J('青アイテム', 'Blue')], [stats.golds, J('金アイテム', 'Gold')], [stats.silvers, J('銀アイテム', 'Silver')]];
+  if (ykRun) st.splice(0, 6, [stats.kills, J('小妖怪', 'Small yokai')], [stats.spots, J('弱点斬り', 'Weak spots')], [stats.bosses, J('大妖怪討伐', 'Giants slain')],
+                         [stats.maxCombo, J('最大コンボ', 'Max combo')], [Math.floor(pathDist), J('移動 m', 'Distance m')], [Math.round(stats.maxSpeed * 3.6), J('最高 km/h', 'Top km/h')]);
   $('stats').innerHTML = st.map(x => '<div><b>' + x[0] + '</b><small>' + x[1] + '</small></div>').join('');
   $('final').textContent = '0';
   setTimeout(() => {
@@ -1479,7 +1509,7 @@ $('stCity').addEventListener('click', () => pickStage('city'));
 $('stHarbor').addEventListener('click', () => pickStage('harbor'));
 // ---------- challenge & share ----------
 const GAME_URL = /\.github\.io$/.test(location.hostname) ? location.origin + location.pathname : 'https://kennyyossy.github.io/wire-ninja/';
-const MODE_LETTER = { normal: 'N', dopa: 'D', super: 'S', kyoku: 'K' };
+const MODE_LETTER = { normal: 'N', dopa: 'D', super: 'S', kyoku: 'K', yokai: 'Y' };
 let challenge = null, chalWon = false;
 // code score: plain digits (≤15), a 15-digit mantissa + e<exponent> (K-703303677114228e194), or L<log10> past 10^(10^15)
 function scoreTok(sc) {
@@ -1497,7 +1527,7 @@ function parseTok(t) {
   return m[2] ? fromLg(Math.log10(+m[1]) + +m[2]) : +m[1];
 }
 // a leading H marks the sunset harbor stage (HN-12345, HD-…)
-function parseCode(t) { const m = /^\s*(H?)([NDSK])\s*-?\s*(L[\d.e+]+|\d{1,15}(?:e\+?\d{1,16})?)\s*$/i.exec(t || ''); if (!m) return null;
+function parseCode(t) { const m = /^\s*(H?)([NDSKY])\s*-?\s*(L[\d.e+]+|\d{1,15}(?:e\+?\d{1,16})?)\s*$/i.exec(t || ''); if (!m) return null;
   const sc = parseTok(m[3]); if (!nGt(sc, 0)) return null;
   const mode = Object.keys(MODE_LETTER).find(k => MODE_LETTER[k] === m[2].toUpperCase()); return { mode, score: sc, stage: m[1] ? 'harbor' : 'city' }; }
 function chalCode(m, sc) { return (world === 'harbor' ? 'H' : '') + MODE_LETTER[m] + '-' + scoreTok(sc); }
@@ -1562,11 +1592,15 @@ const tryMode = (m, msg) => { if (!unlocked(m)) { retrigger($(MODE_BTN[m][0]), '
 $('startDopa').addEventListener('click', () => tryMode('dopa', J('ドパガキモード！', 'DOPA KID MODE!')));
 $('startSuper').addEventListener('click', () => tryMode('super', J('超ドパガキ！！', 'SUPER DOPA!!')));
 $('startKyoku').addEventListener('click', () => tryMode('kyoku', J('極ドパガキ！！！', 'MAX DOPA!!!')));
+$('startYokai').addEventListener('click', () => { startGame('yokai'); pop(J('妖怪退治！', 'YOKAI HUNT!')); });
 $('rulesBtn').addEventListener('click', () => { $('title').hidden = true; $('rules').hidden = false; });
 $('rulesClose').addEventListener('click', () => { $('rules').hidden = true; $('title').hidden = false; });
 // ---------- version & update history (newest first) ----------
-const VERSION = '1.2';
+const VERSION = '1.3';
 const CHANGELOG = [
+  { v: '1.3', date: '2026-12-02',
+    ja: ['新モード「妖怪退治」を追加（最初から遊べる、タイトルで選択）', '道中に一つ目の小妖怪、1000mごとに巨大な影の大妖怪（影入道・影提灯）が出現', '新しい操作はなし：光る目やお札のすぐ近くを通り抜けると自動で斬る', '大妖怪は高さ240mの超巨大サイズ。体のまわりをぐるりと囲むお札の弱点は8個から（倒すほど増えて最大16個）、全部斬ると討伐', '得点は退治のみ。ほかの技はコンボをつなぐ', '妖怪退治ではコンボが強力（1コンボごとに得点+20%・斬れる範囲+5%、5秒続く）', '大妖怪のまわりに結界：当たると外へ跳ね返る（ゲームオーバーにはならない）。カメラが体に入ったときは半透明になる', '建物の間隔を少し広げた（全モード・全ステージ）'],
+    en: ['New mode: YOKAI HUNT (available from the start, pick it on the title screen)', 'Small one-eyed yokai along the way, and a giant shadow yokai (Kage-Nyudo, Shadow Lantern) every 1000 m', 'No new controls: swing close past a glowing eye or talisman to slash it', 'Giants stand 240 m tall. They start with 8 talisman weak spots ringed around the body (more on each later giant, up to 16); cut them all to slay one', 'Only slaying scores; other tricks keep your combo going', 'In Yokai Hunt, combos are strong (+20% points and +5% slash reach per combo, lasting 5 s)', 'Giant yokai are wrapped in a barrier that bounces you back out (never a game over); they turn see-through if the camera gets inside', 'Buildings are spaced a little wider apart (all modes and stages)'] },
   { v: '1.2', date: '2026-11-25',
     ja: ['新ステージ「夕暮れの港」を追加（どのモードでも合計10回遊ぶと解放、タイトルのメニュー上で選べる）', '港の建物は低め（高いビルなし）で、屋根つき倉庫・丸いタンク・L字ビル・段々ビル・コンテナなど形いろいろ', 'ゆっくり回るクレーン：先端にワイヤーを刺すと、刺したまま一緒に動く', '低く進む船：緑の甲板に着地すると休める（+500pt）。船は動き続けるので飛び立ちに注意', '船が通る水路は青い水で表示', 'ベスト記録はステージごとに保存。港の挑戦コードは H から始まる（例 HN-12345）'],
     en: ['New stage: SUNSET HARBOR (unlocks after 10 runs in any mode; pick it at the top of the title menu)', 'Harbor buildings are low (no towers) and come in many shapes: gabled warehouses, round tanks, L-shaped and stepped buildings, container stacks', 'Slowly turning cranes: hook the tip and it carries your wire along', 'Low ships: land on the green deck to rest (+500pt). The ship keeps moving, so time your take-off', 'Ship lanes are shown as blue water', 'Best scores are kept per stage. Harbor challenge codes start with H (e.g. HN-12345)'] },
@@ -1771,7 +1805,7 @@ function step(dt) {
   if (hs < P.MINSPD && !(onRoof && onRoof.isShip)) { vel.x += heading.x * (P.MINSPD - hs) * 2 * dt; vel.z += heading.z * (P.MINSPD - hs) * 2 * dt; }
   const prevY = pos.y, prevX = pos.x, prevZ = pos.z;
   pos.addScaledVector(vel, dt);
-  const hd = Math.hypot(vel.x, vel.z) * dt; pathDist += hd; score = nAdd(score, hd * 10); stats.distPts += hd * 10;
+  const hd = Math.hypot(vel.x, vel.z) * dt; pathDist += hd; if (mode !== 'yokai' || tut) { score = nAdd(score, hd * 10); stats.distPts += hd * 10; }
   stats.maxSpeed = Math.max(stats.maxSpeed, vel.length());
   uT += dt; uCD -= dt; const uh = Math.hypot(vel.x, vel.z);
   if (state === 'play' && !onRoof && uh > 6 && uT - uSample >= 0.1) {
@@ -1882,6 +1916,304 @@ function nearMiss(dt) {
   if (single && (single !== lastNear || nearCD <= 0)) { lastNear = single; nearCD = 1.2; queueNear(200, 'すれすれ'); }
 }
 
+// ---------- yokai hunt mode ----------
+// original giant shadow yokai. Small one-eyed shadow wisps drift in along the way, and a giant boss
+// rises out of the ground every BOSS_GAP metres. No new input: swinging close past a glowing weak spot
+// (an eye or a paper talisman) slashes it automatically. Bodies are shadows, so they never crash you.
+const YK = { SMALL_R: 5.5, SPOT_R: 9, SMALL_MAX: 6, SMALL_EVERY: 2.2, FIRST_BOSS: 600, BOSS_GAP: 1000, SMALL_PTS: 500, SPOT_PTS: 1000, BOSS_PTS: 5000, SINK: 300 };
+const isYokai = () => mode === 'yokai' && !tut;
+const ykShadow = new THREE.MeshBasicMaterial({ color: 0x0a0412, fog: false });
+const ykRim = new THREE.MeshBasicMaterial({ color: 0x9a4cff, side: THREE.BackSide, fog: false });
+const ykRib = new THREE.MeshBasicMaterial({ color: 0x9a4cff, fog: false });
+const ykEyeMat = new THREE.MeshBasicMaterial({ color: 0xffe14a, fog: false });
+const ykPupil = new THREE.MeshBasicMaterial({ color: 0x1a0008, fog: false });
+const ykPaper = new THREE.MeshBasicMaterial({ color: 0xfff1b8, fog: false });
+const ykSeal = new THREE.MeshBasicMaterial({ color: 0xd0182a, fog: false });
+const ykHalo = new THREE.MeshBasicMaterial({ color: 0xffd23a, fog: false, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false });
+// small yokai: a dark round body with horns, a wispy tail and one big glowing eye (the weak spot); all instanced
+const SMALL_POOL = 8, smalls = [];
+const smBody = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.9, 0), ykShadow, SMALL_POOL);
+const smRim = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(2.35, 0), ykRim, SMALL_POOL);
+const smEye = new THREE.InstancedMesh(new THREE.SphereGeometry(0.85, 10, 8), ykEyeMat, SMALL_POOL);
+const smHorn = new THREE.InstancedMesh(new THREE.ConeGeometry(0.45, 1.6, 5), ykRib, SMALL_POOL * 2);
+const smTail = new THREE.InstancedMesh(new THREE.ConeGeometry(1.3, 4.5, 6), ykShadow, SMALL_POOL);
+for (const m of [smBody, smRim, smEye, smHorn, smTail]) { m.count = 0; m.frustumCulled = false; scene.add(m); }
+// slash arcs: a few pooled white crescents that grow and fade
+const slashGeo = new THREE.RingGeometry(2.4, 3.1, 18, 1, 0, Math.PI * 0.9), slashes = [];
+for (let k = 0; k < 4; k++) { const m = new THREE.Mesh(slashGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); m.visible = false; scene.add(m); slashes.push({ m, t: 0 }); }
+let slashNext = 0;
+function slashFx(at, big) {
+  const s = slashes[slashNext++ % slashes.length]; s.t = 0.3; s.big = big ? 2 : 1;
+  s.m.position.copy(at); s.m.lookAt(T.copy(at).add(vel)); s.m.rotateZ(Math.random() * Math.PI * 2); s.m.visible = true;
+  burst(at, big ? 40 : 18, big ? 14 : 9); shakeT = Math.max(shakeT, big ? 0.22 : 0.1);
+}
+function updateSlashes(dt) {
+  for (const s of slashes) { if (!s.m.visible) continue; s.t -= dt; if (s.t <= 0) { s.m.visible = false; continue; }
+    const k = 1 - s.t / 0.3; s.m.scale.setScalar(s.big * (1 + k * 1.6)); s.m.material.opacity = 1 - k; }
+}
+const ZAXIS = new THREE.Vector3(0, 0, 1), XAXIS = new THREE.Vector3(1, 0, 0);
+// giant bosses (5x the first version, 240 m tall): the bodies are built once from simple shapes and reused.
+// Weak spots (paper talismans) are not part of the body: they are placed in the world on the body's surface,
+// along the four avenues that meet at the boss's crossing and at heights you can swing at (14-70 m),
+// skipping any spot that would sit inside a building. All spots share 3 instanced meshes.
+const BOSS_SCALE = 5, SPOT_HEIGHTS = [34, 52, 20, 70, 88], SPOT_MAX = 16;
+function ykPart(g, geo, x, y, z, rz, rimAdd) {
+  const m = new THREE.Mesh(geo, ykShadow); m.position.set(x, y, z); if (rz) m.rotation.z = rz; g.add(m);
+  geo.computeBoundingBox(); const bb = geo.boundingBox, sx = bb.max.x - bb.min.x, sy = bb.max.y - bb.min.y, sz = bb.max.z - bb.min.z, a = rimAdd || 0.5;
+  const r = new THREE.Mesh(geo, ykRim); r.position.copy(m.position); r.rotation.copy(m.rotation); r.scale.set((sx + a) / sx, (sy + a) / sy, (sz + a) / sz); g.add(r);
+  return m;
+}
+const ykRedEye = new THREE.MeshBasicMaterial({ color: 0xff3a4a, fog: false });   // the bosses' own eyes are red: only yellow things can be cut
+function ykEye(g, x, y, z, r) { const e = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), ykRedEye); e.position.set(x, y, z); g.add(e); const p = new THREE.Mesh(new THREE.SphereGeometry(r * 0.45, 10, 8), ykPupil); p.position.set(x, y, z + r * 0.8); p.scale.set(0.55, 1, 0.5); g.add(p); }
+function buildNyudo() {                    // 影入道: a giant one-eyed shadow monk in a straw hat, long arms hanging down
+  const g = new THREE.Group();
+  ykPart(g, new THREE.CylinderGeometry(5, 9, 34, 10), 0, 17, 0);
+  ykPart(g, new THREE.SphereGeometry(6.5, 12, 9), 0, 40.5, 0);
+  ykPart(g, new THREE.ConeGeometry(11, 4, 14), 0, 46, 0, 0, 0.3);
+  ykPart(g, new THREE.BoxGeometry(2.4, 26, 2.4), 9, 22, 0, 0.24);
+  ykPart(g, new THREE.BoxGeometry(2.4, 26, 2.4), -9, 22, 0, -0.24);
+  ykPart(g, new THREE.SphereGeometry(2.6, 8, 6), 12.1, 9.6, 0);
+  ykPart(g, new THREE.SphereGeometry(2.6, 8, 6), -12.1, 9.6, 0);
+  ykEye(g, 0, 40.5, 6.4, 2.5);
+  g.scale.setScalar(BOSS_SCALE);
+  // surface radius at world height y (robe: 45 m at the hem, 25 m at the shoulders)
+  return { g, name: ['影入道', 'KAGE-NYUDO'], bob: 0, base: 0, wall: [0, 170], surf: y => 45 - 20 * Math.min(1, y / 170) };
+}
+function buildLantern() {                  // 影提灯: a giant floating shadow lantern with glowing ribs and a lolling tongue
+  const g = new THREE.Group();
+  const bodyGeo = new THREE.SphereGeometry(10, 16, 12); bodyGeo.scale(1, 1.35, 1);
+  ykPart(g, bodyGeo, 0, 30, 0);
+  ykPart(g, new THREE.CylinderGeometry(6, 6, 2.4, 14), 0, 44.2, 0);
+  ykPart(g, new THREE.CylinderGeometry(6, 6, 2.4, 14), 0, 15.8, 0);
+  for (const dy of [-9, -4.5, 0, 4.5, 9]) { const r = 10 * Math.sqrt(1 - (dy / 13.5) ** 2) + 0.08, t = new THREE.Mesh(new THREE.TorusGeometry(r, 0.12, 4, 32), ykRib); t.rotation.x = Math.PI / 2; t.position.y = 30 + dy; g.add(t); }
+  const mouth = new THREE.Mesh(new THREE.BoxGeometry(11, 1.6, 1), new THREE.MeshBasicMaterial({ color: 0x9a1030, fog: false })); mouth.position.set(0, 24, 8.9); g.add(mouth);
+  const tongue = new THREE.Mesh(new THREE.BoxGeometry(2.8, 9, 0.8), new THREE.MeshBasicMaterial({ color: 0x7a0c28, fog: false })); tongue.position.set(1.5, 19.5, 9.6); tongue.rotation.z = 0.15; g.add(tongue);
+  ykEye(g, 0, 34.5, 9.6, 2.5);
+  g.scale.setScalar(BOSS_SCALE);
+  // floats low: bottom cap ~9 m above the ground, body centre at 80 m, 50 m wide and 67.5 m tall (half sizes)
+  return { g, name: ['影提灯', 'SHADOW LANTERN'], bob: 1, base: -70, wall: [13, 147], surf: y => 50 * Math.sqrt(Math.max(0.02, 1 - ((y - 80) / 67.5) ** 2)) };
+}
+const BOSS_TYPES = [buildNyudo(), buildLantern()];
+// each boss gets its own copies of its materials, so it can turn see-through while the camera is inside it
+for (const b of BOSS_TYPES) {
+  const own = new Map(); b.mats = [];
+  b.g.traverse(o => { if (!o.material) return; if (!own.has(o.material)) { const m = o.material.clone(); m.userData.op = o.material.opacity; own.set(o.material, m); b.mats.push(m); } o.material = own.get(o.material); });
+  b.fade = 1; b.g.visible = false; scene.add(b.g);
+}
+// barrier (結界): a faint glowing shell just inside the talismans; touching it bounces you back out
+const wallMat = new THREE.MeshBasicMaterial({ color: 0xb070ff, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+BOSS_TYPES[0].wallMesh = new THREE.Mesh(new THREE.CylinderGeometry(25, 45, 170, 40, 1, true), wallMat); BOSS_TYPES[0].wallY = 85;
+{ const gg = new THREE.SphereGeometry(1, 40, 20); gg.scale(50, 67.5, 50); BOSS_TYPES[1].wallMesh = new THREE.Mesh(gg, wallMat); BOSS_TYPES[1].wallY = 80; }
+for (const b of BOSS_TYPES) { b.wallMesh.visible = false; scene.add(b.wallMesh); }
+let wallGlow = 0, wallCD = 0;
+function bossWall(dt) {
+  wallGlow = Math.max(0, wallGlow - dt * 2.5); wallCD -= dt;
+  for (const b of BOSS_TYPES) b.wallMesh.visible = !!boss && boss.t === b && isYokai();
+  if (!boss || !isYokai()) return;
+  const t = boss.t, up = boss.st === 'stand' ? 1 : boss.st === 'rise' ? Math.max(0, boss.k * 3 - 2) : 0;
+  t.wallMesh.position.set(boss.x, t.g.position.y - t.base + t.wallY, boss.z);
+  // faint, and fainter still when the camera is inside the shell, so it never washes over the whole screen
+  const camIn = Math.hypot(camera.position.x - boss.x, camera.position.z - boss.z) < t.surf(Math.max(0, camera.position.y));
+  wallMat.opacity = up * (0.06 + 0.02 * Math.sin(time * 3) + wallGlow * 0.12) * (camIn ? 0.3 : 1);
+  if (up < 1 || state !== 'play' || pos.y < t.wall[0] || pos.y > t.wall[1]) return;
+  const dx = pos.x - boss.x, dz = pos.z - boss.z, d = Math.hypot(dx, dz), R = t.surf(pos.y) - 0.5;
+  if (d >= R) return;
+  const nx = d > 0.01 ? dx / d : -heading.x, nz = d > 0.01 ? dz / d : -heading.z;
+  pos.x = boss.x + nx * R; pos.z = boss.z + nz * R;
+  const vr = vel.x * nx + vel.z * nz;
+  if (vr < 8) { const k = 8 - vr + Math.max(0, -vr) * 0.6; vel.x += nx * k; vel.z += nz * k; }   // bounce out, at least 8 m/s
+  wallGlow = 1;
+  if (wallCD <= 0) { wallCD = 0.6; shakeT = Math.max(shakeT, 0.12); ykS.set(pos.x - nx, pos.y, pos.z - nz); burst(ykS, 20, 8); pop(J('結界！', 'BARRIER!')); }
+}
+// fade the boss when the camera gets into (or right next to) its body; otherwise everything on screen goes black
+function bossFade(dt) {
+  if (!boss) return;
+  const t = boss.t, d = Math.hypot(camera.position.x - boss.x, camera.position.z - boss.z);
+  const inside = (d - t.surf(Math.max(0, camera.position.y))) / 30;      // <0 inside the body, 0..1 the last 30 m outside it
+  const want = camera.position.y > 250 ? 1 : Math.max(0.12, Math.min(1, inside));
+  t.fade += (want - t.fade) * Math.min(1, dt * 6);
+  const faded = t.fade < 0.98;
+  for (const m of t.mats) {
+    if (m.transparent !== (faded || m.userData.op < 1)) { m.transparent = faded || m.userData.op < 1; m.needsUpdate = true; }
+    // the purple outline shells are back faces: once the body is see-through they would tint the whole screen, so they vanish first
+    const f = m.side === THREE.BackSide ? (faded ? 0 : 1) : t.fade;
+    m.opacity = m.userData.op * f; m.depthWrite = !faded && m.userData.op >= 1;
+  }
+}
+// weak-spot talismans: paper, red seal, glowing halo (instanced)
+const spPaper = new THREE.InstancedMesh(new THREE.BoxGeometry(5, 8, 0.5), ykPaper, SPOT_MAX);
+const spSeal = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 5.6, 0.6), ykSeal, SPOT_MAX);
+const spHalo = new THREE.InstancedMesh(new THREE.TorusGeometry(6.2, 0.35, 4, 28), ykHalo, SPOT_MAX);
+for (const m of [spPaper, spSeal, spHalo]) { m.count = 0; m.frustumCulled = false; scene.add(m); }
+let boss = null, nextBoss = YK.FIRST_BOSS, bossNo = 0, smallT = 0;
+const ykPrev = new THREE.Vector3(), ykV = new THREE.Vector3(), ykM = new THREE.Matrix4(), ykQ = new THREE.Quaternion(), ykS = new THREE.Vector3(), ykP = new THREE.Vector3();
+function segDist(a, b, p) {                // distance from p to segment a-b (catches fast passes between frames)
+  ykV.subVectors(b, a); const l2 = ykV.lengthSq(); let t = l2 > 1e-6 ? ykP.subVectors(p, a).dot(ykV) / l2 : 0; t = Math.max(0, Math.min(1, t));
+  return ykP.copy(a).addScaledVector(ykV, t).distanceTo(p);
+}
+function solidAt(x, z, y, m) {
+  const ci = Math.round(x / CELL), cj = Math.round(z / CELL);
+  for (let i = ci - 1; i <= ci + 1; i++) for (let j = cj - 1; j <= cj + 1; j++)
+    for (const b of partsOf(cell(i, j))) if (x > b.minx - m && x < b.maxx + m && z > b.minz - m && z < b.maxz + m && y < b.h + m) return true;
+  return false;
+}
+function ykReset() {
+  smalls.length = 0; smallT = 1.5; nextBoss = YK.FIRST_BOSS; bossNo = 0;
+  if (boss) boss.t.g.visible = false; boss = null;
+  for (const m of [smBody, smRim, smEye, smHorn, smTail, spPaper, spSeal, spHalo]) m.count = 0;
+  for (const s of slashes) s.m.visible = false;
+  if (isYokai()) comboTime = 5;                           // kills are spread out, so the combo lasts longer here
+  for (const b of BOSS_TYPES) b.fade = 1;
+  ykPrev.copy(pos); $('yk').hidden = !isYokai(); $('ykArrow').hidden = true; ykHud();
+}
+function spawnSmall() {
+  rightV.set(-heading.z, 0, heading.x);
+  for (let k = 0; k < 4; k++) {
+    const d = 70 + Math.random() * 35, lat = (Math.random() * 2 - 1) * 18;
+    const x = pos.x + heading.x * d + rightV.x * lat, z = pos.z + heading.z * d + rightV.z * lat;
+    const y = Math.max(12, Math.min(world === 'harbor' ? 34 : 46, pos.y + (Math.random() * 14 - 6)));
+    if (solidAt(x, z, y, 4)) continue;
+    smalls.push({ p: new THREE.Vector3(x, y, z), age: 0, ph: Math.random() * 6 }); return;
+  }
+}
+// pick an open avenue crossing roughly `ahead` metres in front (crossings are always empty, in both stages)
+function bossPlace(ahead) {
+  const G = 4 * CELL, ax = pos.x + heading.x * ahead, az = pos.z + heading.z * ahead, I0 = Math.round(ax / G), J0 = Math.round(az / G);
+  let best = null, bd = Infinity;
+  for (let a = I0 - 1; a <= I0 + 1; a++) for (let b = J0 - 1; b <= J0 + 1; b++) {
+    const x = a * G, z = b * G, dx = x - pos.x, dz = z - pos.z, d = Math.hypot(dx, dz);
+    if (d < 120 || d > 340 || (dx * heading.x + dz * heading.z) / d < 0.35) continue;
+    const s = Math.hypot(x - ax, z - az); if (s < bd) { bd = s; best = { x, z }; }
+  }
+  return best || { x: ax, z: az };
+}
+// lay the boss's weak spots: along the 4 avenues from its crossing, on the body surface, in open air only
+function bossSpots() {
+  // all the way around the body: 16 directions x several heights, floating just outside the barrier.
+  // Spots inside buildings are skipped; the rest are dealt out one direction at a time so they ring the boss.
+  const B = boss, dirs = [], fa = Math.atan2(pos.z - B.z, pos.x - B.x);
+  for (let a = 0; a < 16; a++) {
+    const ang = fa + a * Math.PI * 2 / 16, dx = Math.cos(ang), dz = Math.sin(ang), list = [];
+    for (const y of SPOT_HEIGHTS) {
+      const r = B.t.surf(y) + 3, x = B.x + dx * r, z = B.z + dz * r;
+      if (y >= B.t.wall[0] - 4 && !solidAt(x, z, y, 6)) list.push({ x, y, z, dx, dz });
+    }
+    // vary the height from one direction to the next
+    if (list.length) { const k = a % list.length; dirs.push(list.slice(k).concat(list.slice(0, k))); }
+  }
+  // deal directions in golden-ratio order: any count of spots ends up spread evenly round the boss, starting with the side facing you
+  const order = dirs.map((d, k) => k).sort((a, b) => (a * 0.618034) % 1 - (b * 0.618034) % 1);
+  const cand = [], need = B.want - B.cut;
+  for (let pass = 0; cand.length < need && pass < SPOT_HEIGHTS.length; pass++)
+    for (const k of order) { const L = dirs[k]; if (pass < L.length && cand.length < need) cand.push(L[pass]); }
+  B.spots = cand.map(c => ({ world: new THREE.Vector3(c.x, c.y, c.z), q: new THREE.Quaternion().setFromUnitVectors(ZAXIS, T.set(c.dx, 0, c.dz)), alive: true }));
+  B.n = B.cut + B.spots.length; B.left = B.spots.length;
+}
+function bossRise() {
+  const p = bossPlace(220); boss.x = p.x; boss.z = p.z; boss.st = 'rise'; boss.k = 0; boss.spots = [];
+  boss.t.g.rotation.y = Math.atan2(pos.x - p.x, pos.z - p.z);   // face the player (+z of the model looks at you)
+}
+function spawnBoss() {
+  bossNo++; const t = BOSS_TYPES[(bossNo - 1) % BOSS_TYPES.length];
+  boss = { t, want: Math.min(SPOT_MAX, 6 + bossNo * 2), cut: 0, n: 0, left: 0, spots: [], st: 'rise', k: 0, x: 0, z: 0 }; t.g.visible = true; bossRise();
+  pop(J('大妖怪「' + t.name[0] + '」出現！', t.name[1] + ' APPEARS!')); ykHud();
+}
+function bossDefeated() {
+  bonus(YK.BOSS_PTS * bossNo, '大妖怪討伐', true); stats.bosses++;
+  ykS.set(boss.x, 40, boss.z); burst(ykS, 60, 18); pop(J(boss.t.name[0] + ' 討伐！', boss.t.name[1] + ' SLAIN!'));
+  boss.st = 'die'; boss.spots = []; nextBoss = pathDist + YK.BOSS_GAP; ykHud();
+}
+function ykStep(dt) {
+  if (!isYokai() || state !== 'play') { ykPrev.copy(pos); return; }
+  // small yokai: spawn ahead, drift toward where you are heading, get cut when you swing past the eye
+  smallT -= dt;
+  if (smallT <= 0) { smallT = YK.SMALL_EVERY * (0.7 + Math.random() * 0.6); if (smalls.length < (boss ? 3 : YK.SMALL_MAX)) spawnSmall(); }
+  ykS.copy(pos).addScaledVector(vel, 1.2);
+  for (let k = smalls.length - 1; k >= 0; k--) {
+    const s = smalls[k]; s.age += dt;
+    ykV.subVectors(ykS, s.p); ykV.y *= 0.4; const l = ykV.length(); if (l > 1) s.p.addScaledVector(ykV, Math.min(l, 6 * dt) / l);
+    const dx = s.p.x - pos.x, dz = s.p.z - pos.z, d = Math.hypot(dx, s.p.y - pos.y, dz);
+    if (segDist(ykPrev, pos, s.p) < YK.SMALL_R * ykReach()) { smalls.splice(k, 1); stats.kills++; slashFx(s.p, false); bonus(YK.SMALL_PTS, '小妖怪', false); continue; }
+    if (d > 170 || s.age > 25 || dx * heading.x + dz * heading.z < -35) smalls.splice(k, 1);
+  }
+  // giant boss
+  if (!boss && pathDist >= nextBoss) spawnBoss();
+  if (boss) {
+    const B = boss, g = B.t.g;
+    if (B.st === 'rise') { B.k = Math.min(1, B.k + dt / 2.2); if (B.k >= 1) { B.st = 'stand'; bossSpots(); ykHud(); } }
+    else if (B.st === 'sink') { B.k = Math.max(0, B.k - dt / 1.2); if (B.k <= 0) bossRise(); }
+    else if (B.st === 'die') { B.k = Math.max(0, B.k - dt / 1.8); if (B.k <= 0) { g.visible = false; boss = null; } }
+    if (boss) {
+      const e = 1 - Math.pow(1 - B.k, 3);
+      g.position.set(B.x, B.t.base - YK.SINK * (1 - e) + (B.t.bob ? Math.sin(time * 1.1) * 4 : 0), B.z);
+      if (B.st === 'stand') {
+        for (const s of B.spots) {
+          if (!s.alive || segDist(ykPrev, pos, s.world) >= YK.SPOT_R * ykReach()) continue;
+          s.alive = false; B.left--; B.cut++; stats.spots++; slashFx(s.world, true); bonus(YK.SPOT_PTS, '弱点斬り', true);
+          if (B.cut >= B.n && B.n >= B.want) { bossDefeated(); break; }
+          ykHud();
+        }
+        // left behind (or every reachable spot on this side is cut): melt into the shadows and rise again ahead of you
+        const dx = B.x - pos.x, dz = B.z - pos.z, d = Math.hypot(dx, dz);
+        if (B.st === 'stand' && ((d > 170 && dx * heading.x + dz * heading.z < 0) || d > 420 || (B.left <= 0 && d > 80))) B.st = 'sink';
+      }
+    }
+  }
+  ykPrev.copy(pos);
+}
+function ykDraw(now) {
+  const on = mode === 'yokai' && !tut && state !== 'title';
+  let n = 0;
+  if (on) for (const s of smalls) {
+    const bob = Math.sin(now / 300 + s.ph) * 0.6;
+    ykS.set(s.p.x, s.p.y + bob, s.p.z);
+    ykM.lookAt(ykS, pos, UP); ykQ.setFromRotationMatrix(ykM); ykQ.multiply(IQ.setFromAxisAngle(YAXIS, Math.PI));   // eye (+z) toward the player
+    const pv = ykP.set(1, 1, 1);
+    M.compose(ykS, ykQ, pv); smBody.setMatrixAt(n, M); smRim.setMatrixAt(n, M);
+    T.set(0, 0.25, 1.7).applyQuaternion(ykQ).add(ykS); M.compose(T, ykQ, pv); smEye.setMatrixAt(n, M);
+    for (let h = 0; h < 2; h++) { T.set(h ? 0.9 : -0.9, 1.9, 0).applyQuaternion(ykQ).add(ykS); IQ2.setFromAxisAngle(ZAXIS, h ? -0.35 : 0.35); M.compose(T, IQ2.premultiply(ykQ), pv); smHorn.setMatrixAt(n * 2 + h, M); }
+    T.set(0, -0.3, -3).applyQuaternion(ykQ).add(ykS); IQ2.setFromAxisAngle(XAXIS, -Math.PI / 2 + Math.sin(now / 200 + s.ph) * 0.25); M.compose(T, IQ2.premultiply(ykQ), pv); smTail.setMatrixAt(n, M);
+    n++;
+  }
+  for (const m of [smBody, smRim, smEye, smTail]) { m.count = n; m.instanceMatrix.needsUpdate = true; }
+  smHorn.count = n * 2; smHorn.instanceMatrix.needsUpdate = true;
+  let ns = 0;
+  if (on && boss && boss.st === 'stand') {
+    const p = 1 + 0.15 * Math.sin(now / 160), one = ykP.set(1, 1, 1);
+    for (const s of boss.spots) {
+      if (!s.alive) continue;
+      M.compose(s.world, s.q, one); spPaper.setMatrixAt(ns, M);
+      T.set(0, 0, 0.1).applyQuaternion(s.q).add(s.world); M.compose(T, s.q, one); spSeal.setMatrixAt(ns, M);
+      IQ2.setFromAxisAngle(ZAXIS, now / 700).premultiply(s.q); T.set(0, 0, 0.6).applyQuaternion(s.q).add(s.world); M.compose(T, IQ2, ykS.set(p, p, p)); spHalo.setMatrixAt(ns, M);
+      ns++;
+    }
+  }
+  for (const m of [spPaper, spSeal, spHalo]) { m.count = ns; m.instanceMatrix.needsUpdate = true; }
+}
+// HUD: boss name with its remaining weak spots, or the distance to the next boss; plus an edge arrow toward the boss
+function ykHud() {
+  if (!isYokai()) return;
+  const k = stats.kills + stats.spots;
+  $('ykK').textContent = J('撃破 ', 'KILLS ') + k + (combo > 0 ? J(' ・ 得点×', ' · PTS ×') + (1 + combo * YK_COMBO).toFixed(1) + J(' ・ 斬撃範囲+', ' · REACH +') + Math.round((ykReach() - 1) * 100) + '%' : '');
+  if (boss && boss.st !== 'die') { $('ykB').textContent = J(boss.t.name[0] + ' 弱点 残り ', boss.t.name[1] + ' · WEAK SPOTS ') + (boss.want - boss.cut) + ' / ' + boss.want; $('yk').classList.add('boss'); }
+  else { $('ykB').textContent = J('次の大妖怪まで ', 'NEXT BOSS IN ') + Math.max(0, Math.ceil(nextBoss - pathDist)) + ' m'; $('yk').classList.remove('boss'); }
+}
+const ykScr = new THREE.Vector3();
+function ykArrow() {
+  const el = $('ykArrow');
+  if (!isYokai() || state !== 'play' || !boss || boss.st === 'die') { el.hidden = true; return; }
+  let tgt = null, bd = Infinity;                             // nearest live weak spot (or the boss itself while it moves)
+  if (boss.st === 'stand') for (const s of boss.spots) if (s.alive) { const d = s.world.distanceTo(pos); if (d < bd) { bd = d; tgt = s.world; } }
+  if (!tgt) tgt = ykS.set(boss.x, 40, boss.z);
+  ykScr.copy(tgt).project(camera);
+  const W = window.innerWidth, H = window.innerHeight, behind = ykScr.z > 1;
+  let x = ykScr.x, y = ykScr.y; if (behind) { x = -x; y = -y; }
+  if (!behind && Math.abs(x) < 0.92 && Math.abs(y) < 0.88) { el.hidden = true; return; }
+  const a = Math.atan2(-y, x), m = Math.max(Math.abs(x) / 0.88, Math.abs(y) / 0.8, 1e-6);
+  const sx = (x / m * 0.5 + 0.5) * W, sy = (-y / m * 0.5 + 0.5) * H;
+  el.hidden = false; el.style.transform = 'translate(' + sx.toFixed(0) + 'px,' + sy.toFixed(0) + 'px) rotate(' + a.toFixed(2) + 'rad)';
+}
+
 // ---------- frame ----------
 const look = new THREE.Vector3(), camTarget = new THREE.Vector3();
 let last = performance.now(), aimTimer = 0;
@@ -1896,6 +2228,7 @@ function frame(now) {
     time += dt;
     const sub = Math.ceil(dt / (1 / 120));
     for (let k = 0; k < sub && state === 'play'; k++) step(dt / sub);
+    ykStep(dt); bossWall(dt);
     // keep trying to attach while a side is held
     for (const s of ['L', 'R']) if (held[s] && !ropes[s].on && state === 'play') attach(s);
     maxDist = Math.max(maxDist, Math.hypot(pos.x, pos.z - 8));
@@ -1916,7 +2249,8 @@ function frame(now) {
   for (const s of ['L', 'R']) { const m = ropes[s].mark; if (m.visible) { m.rotation.y += dt * 3; m.scale.setScalar(1 + 0.15 * Math.sin(now / 120)); } }
 
   if (world === 'harbor') { if (state !== 'play' && !paused) { wT += dt; updateShips(pos.x, pos.z); } drawMovers(); }
-  drawItems(now); updateTint(dt);
+  drawItems(now); updateTint(dt); ykDraw(now); updateSlashes(dt); bossFade(dt);
+  { const show = mode === 'yokai' && !tut && state !== 'title'; $('yk').hidden = !show; if (show) ykHud(); }
   // ropes
   for (const s of ['L', 'R']) {
     const r = ropes[s]; if (!r.on) continue;
@@ -2010,6 +2344,7 @@ function frame(now) {
     }
     el.hidden = !show;
   }
+  ykArrow();
   renderer.render(scene, camera);
 }
 setWorld(stage); showBests();
@@ -2017,7 +2352,7 @@ reset();
 requestAnimationFrame(frame);
 
 // test hook
-window.__wc = { renderer, camera, step, findAnchor, attach, detach, rebuildCity, heading, get state() { return state; }, set state(v) { state = v; }, pos, vel, ropes, held, setHeld, startGame, P, get dist() { return maxDist; }, get score() { return score; }, get flip() { return flip; }, get onRoof() { return onRoof; }, fireJet, get jetCD() { return jetCD; }, activeItems, bridge, get tut() { return tut; }, startTutorial, get challenge() { return challenge; }, set challenge(v) { challenge = v; }, setLang: l => { lang = l; applyLang(); }, pickStage, get world() { return world; }, get stage() { return stage; }, ships, craneList, crane, get wT() { return wT; }, roofUnder, get plays() { return plays; } };
+window.__wc = { get boss() { return boss; }, smalls, get stats() { return stats; }, spawnBoss, renderer, camera, step, findAnchor, attach, detach, rebuildCity, heading, get state() { return state; }, set state(v) { state = v; }, pos, vel, ropes, held, setHeld, startGame, P, get dist() { return maxDist; }, get score() { return score; }, get flip() { return flip; }, get onRoof() { return onRoof; }, fireJet, get jetCD() { return jetCD; }, activeItems, bridge, get tut() { return tut; }, startTutorial, get challenge() { return challenge; }, set challenge(v) { challenge = v; }, setLang: l => { lang = l; applyLang(); }, pickStage, get world() { return world; }, get stage() { return stage; }, ships, craneList, crane, get wT() { return wT; }, roofUnder, get plays() { return plays; } };
 })();
 </script>
 </body>
