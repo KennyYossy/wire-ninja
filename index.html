@@ -40,7 +40,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--night);color:var
 .pad.L{color:var(--cyan)} .pad.R{color:var(--magenta)}
 .pad.ready{opacity:.6}
 .pad.on{opacity:1;transform:scale(1.08);box-shadow:0 0 22px currentColor,inset 0 0 18px currentColor}
-#pop{position:fixed;left:50%;top:64%;transform:translate(-50%,-50%);font:700 34px var(--display);letter-spacing:.06em;
+#pop{position:fixed;left:50%;top:64%;transform:translate(-50%,-50%);width:max-content;max-width:92vw;text-align:center;font:700 min(34px,7.6vw) var(--display);letter-spacing:.06em;
   color:var(--amber);text-shadow:0 0 16px rgba(255,181,58,.8);pointer-events:none;opacity:0;transition:opacity .25s}
 .reticle{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;will-change:transform}
 .reticle.L{color:var(--cyan)} .reticle.R{color:var(--magenta)}
@@ -55,6 +55,13 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--night);color:var
   clip-path:polygon(0 8%,100% 50%,0 92%,26% 50%);filter:drop-shadow(0 0 6px currentColor)}
 .reticle.off i{display:none} .reticle.off b{display:block}
 .reticle.off span{left:-6px;top:-8px;font-size:13px;color:var(--night);text-shadow:none}
+.reticle.cut{color:#ffd23a} .reticle.cut:not(.off) i{left:-26px;top:-26px;width:52px;height:52px} .reticle.cut:not(.off) span{left:24px;top:-44px;font-size:20px}
+.reticle.cut i::before{width:66px} .reticle.cut i::after{height:66px}
+/* talisman wire: the ring closes in on the target; when it turns white, letting go is a perfect cut */
+#issen{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;will-change:transform;color:#ffd23a}
+#issen i{position:absolute;left:-30px;top:-30px;width:60px;height:60px;border:3px solid currentColor;border-radius:50%;box-sizing:border-box}
+#issen b{position:absolute;left:0;top:-62px;transform:translateX(-50%);font:700 22px var(--body);white-space:nowrap;color:#fff;text-shadow:0 0 8px #000,0 0 10px #ffd23a;visibility:hidden}
+#issen.now{color:#fff} #issen.now i{border-width:6px;box-shadow:0 0 14px #ffd23a} #issen.now b{visibility:visible}
 @keyframes ret{50%{transform:scale(0.82)}}
 @media (prefers-reduced-motion:reduce){.reticle i{animation:none}}
 #paused{position:fixed;left:50%;top:42%;transform:translateX(-50%);font:700 22px var(--display);letter-spacing:.12em;color:var(--ink);text-shadow:0 0 12px rgba(53,242,255,.7);pointer-events:none}
@@ -243,6 +250,7 @@ body.harbor .overlay#title{background:rgba(40,14,28,.55)}
 .rulecard dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:13px}
 .rulecard dt{color:#fff;font-weight:700;white-space:nowrap}.rulecard dd{margin:0;color:var(--ink)}
 .rulecard .go{align-self:center;margin-top:8px}
+#trial .go{width:100%} .trialH{margin:0;font:700 20px var(--body);color:var(--ink)}
 .ver{font-size:11px;color:var(--dim);margin-top:-6px}
 #newsList h2 span{font:500 12px var(--body);color:var(--dim);letter-spacing:0;margin-left:8px}
 
@@ -306,6 +314,7 @@ body.harbor .overlay#title{background:rgba(40,14,28,.55)}
 <div id="paused" hidden data-en="PAUSED">一時停止中</div>
 <div class="reticle L" id="retL" hidden><i></i><b></b><span>L</span></div>
 <div class="reticle R" id="retR" hidden><i></i><b></b><span>R</span></div>
+<div id="issen" hidden><i></i><b data-en="LET GO!">離す！</b></div>
 
 <div id="tune" hidden>
   <label for="tG"><span class="row"><span data-en="Gravity">重力</span> <output id="oG"></output></span><input id="tG" type="range" min="15" max="55" step="1"></label>
@@ -341,6 +350,16 @@ body.harbor .overlay#title{background:rgba(40,14,28,.55)}
     <p class="warn" data-en="⚠ This game may contain flashing lights and intense motion. If you feel unwell, stop playing and rest right away.">⚠ このゲームには光の点滅や激しい動きが含まれる場合があります。気分が悪くなったらすぐにプレイをやめて休んでください。</p>
   </div>
 </div>
+<div class="overlay" id="trial" hidden>
+  <div class="card">
+    <h2 class="trialH" data-en="Trial: how to hit weak spots">試作: 弱点の当て方</h2>
+    <button class="go yokai" id="trHook" type="button" data-en="Hook<small>Hold when CUT shows. Let go as the ring turns white = ×2</small>">刺す<small>「斬」が出たら押し続ける。輪が白い瞬間に離すと2倍</small></button>
+    <button class="go yokai" id="trPull" type="button" data-en="Pull-in<small>Swing near a talisman and you curve into it</small>">吸い寄せ<small>スイングで近づくと、お札へ曲がっていく</small></button>
+    <button class="go yokai" id="trWide" type="button" data-en="Wide slash<small>Same as before, but the slash reaches 20 m</small>">範囲拡大<small>今までと同じ。20m以内を通れば斬れる</small></button>
+    <p class="tip" data-en="The giant appears after 200 m in this trial (600 m normally).">試作では大妖怪が200mで出ます（本番は600m）。</p>
+    <button class="ghost" id="trBack" type="button" data-en="Back">戻る</button>
+  </div>
+</div>
 <div class="overlay" id="rules" hidden>
   <div class="card rulecard">
     <p class="sub">HOW TO PLAY</p>
@@ -364,10 +383,12 @@ body.harbor .overlay#title{background:rgba(40,14,28,.55)}
     <h2 data-en="Yokai Hunt mode">妖怪退治モード</h2>
     <ul>
       <li data-en="Giant <em>shadow yokai</em> haunt the city. Small one-eyed yokai drift in along the way, and a <em>giant yokai</em> rises every 1000 m">街に<em>影の妖怪</em>が出る。道中に一つ目の小妖怪、1000mごとに<em>大妖怪</em>が現れる</li>
-      <li data-en="No new controls: <em>swing close past a small yokai's yellow eye or a talisman</em> and you slash it automatically (a giant's red eye can't be cut)"><em>小妖怪の黄色い目やお札のすぐ近くを通り抜ける</em>と自動で斬る（操作はいつもと同じ。大妖怪の赤い目は斬れない）</li>
+      <li data-en="<em>Swing close past a small yokai's yellow eye</em> and you slash it automatically (a giant's red eye can't be cut)"><em>小妖怪の黄色い目のすぐ近くを通り抜ける</em>と自動で斬る（大妖怪の赤い目は斬れない）</li>
+      <li data-en="While a giant stands, your wire <em>hooks its talismans</em>: when the gold CUT mark shows, hold either side to be pulled in and slash. You hop up afterwards, so let go and tap again for the next one"><em>大妖怪のお札にはワイヤーが刺さる</em>。金色の「斬」マークが出たら、左右どちらでも押し続けると引き寄せられて斬る。斬ると上に跳ねるので、指を離してもう一度押すと次のお札へ</li>
+      <li data-en="<em>Perfect cut</em>: let go just before you reach the talisman (when the ring turns white) for double points"><em>一閃</em>：お札に届く直前（輪が白くなったとき）に指を離すと得点2倍</li>
       <li data-en="Giant yokai are 240 m tall. Their weak spots are glowing talismans floating all around the body (8 at first, up to 16). Cut them all to win. If you fly past, or cut every talisman on reach, it sinks into the shadows and rises again ahead">大妖怪は高さ240m。弱点は体のまわりをぐるりと囲む光るお札（最初8個、最大16個）。全部斬ると討伐。通り過ぎたり、届くお札を斬り終えると影に沈んで前方に現れ直す</li>
       <li data-en="Yokai never crash you (small ones are shadows, giants bounce you off their barrier), but buildings and the ground still do">妖怪にぶつかってもゲームオーバーにはならない（小妖怪は影、大妖怪は結界で跳ね返る）。ビルや地面はいつも通りゲームオーバー</li>
-      <li data-en="Score comes only from slaying: small yokai 500pt, weak spot 1000pt, giant 5000pt × its number. Other tricks don't score but keep your combo going">得点は退治だけ：小妖怪 500pt・弱点 1000pt・大妖怪 5000pt×何体目か。ほかの技は得点なしだがコンボがつながる</li>
+      <li data-en="Score comes only from slaying: small yokai 500pt, weak spot 1000pt (perfect cut 2000pt), giant 5000pt × its number. Other tricks don't score but keep your combo going">得点は退治だけ：小妖怪 500pt・弱点 1000pt（一閃は2000pt）・大妖怪 5000pt×何体目か。ほかの技は得点なしだがコンボがつながる</li>
       <li data-en="<em>Combo</em> matters here: each combo gives <em>+20% points</em> and <em>+5% slash reach</em> (up to +50%), and it lasts 5 s. Chain tricks between kills to keep it"><em>コンボ</em>が大事：1コンボごとに<em>得点+20%</em>・<em>斬れる範囲+5%</em>（最大+50%）、5秒続く。退治の合間に技をつないで切らさないように</li>
       <li data-en="A giant yokai is wrapped in a faint <em>barrier</em>. Touching it bounces you back out (it never ends the run). Cut the talismans from outside">大妖怪のまわりにはうっすら光る<em>結界</em>がある。当たると外へ跳ね返される（ゲームオーバーにはならない）。お札は結界の外側から斬れる</li>
     </ul>
@@ -1094,7 +1115,7 @@ const MODE_NAME_JA = { normal: '', dopa: 'ドパガキ', super: '超ドパガキ
 const MODE_NAME_EN = { normal: '', dopa: 'DOPA KID', super: 'SUPER DOPA', kyoku: 'MAX DOPA', yokai: 'YOKAI HUNT' };
 const MODE_NAME = new Proxy({}, { get: (o, k) => (lang === 'en' ? MODE_NAME_EN : MODE_NAME_JA)[k] });
 const STAGE_NAME = new Proxy({}, { get: (o, k) => k === 'harbor' ? J('夕暮れの港', 'SUNSET HARBOR') : J('夜の街', 'NIGHT CITY') });
-const LABEL_EN = { '小妖怪': 'SMALL YOKAI', '弱点斬り': 'WEAK SPOT CUT', '大妖怪討伐': 'GIANT YOKAI SLAIN', 'アイテム': 'ITEM', '橋くぐり': 'BRIDGE DIVE', '橋に着地': 'BRIDGE LANDING', 'すれすれ': 'CLOSE CALL', 'Wスレスレ': 'DOUBLE CLOSE CALL', '地面すれすれ': 'GROUND SKIM', '着地': 'LANDING', '船に着地': 'SHIP LANDING', '回転ジャンプ': 'SPIN JUMP', 'バックフリップ': 'BACKFLIP',
+const LABEL_EN = { '小妖怪': 'SMALL YOKAI', '弱点斬り': 'WEAK SPOT CUT', '一閃': 'PERFECT CUT', '大妖怪討伐': 'GIANT YOKAI SLAIN', 'アイテム': 'ITEM', '橋くぐり': 'BRIDGE DIVE', '橋に着地': 'BRIDGE LANDING', 'すれすれ': 'CLOSE CALL', 'Wスレスレ': 'DOUBLE CLOSE CALL', '地面すれすれ': 'GROUND SKIM', '着地': 'LANDING', '船に着地': 'SHIP LANDING', '回転ジャンプ': 'SPIN JUMP', 'バックフリップ': 'BACKFLIP',
   '地面に落下': 'Hit the ground', 'ビルに激突': 'Crashed into a building', '橋に激突': 'Crashed into a bridge', '海に落下': 'Fell into the sea', 'クレーンに激突': 'Crashed into a crane', '船に激突': 'Crashed into a ship' };
 function labelT(l) { if (lang !== 'en') return l; const m = /^(\d+)回転ジャンプ$/.exec(l); return m ? m[1] + 'x SPIN JUMP' : (LABEL_EN[l] || l); }
 function applyLang() {
@@ -1216,10 +1237,14 @@ function findAnchor(side) {
   return bestA;
 }
 
+// what a tap on this side would hook right now: a giant's talisman first, otherwise a building or crane
+const aimAt = side => ykAim() || findAnchor(side);
 function attach(side) {
   const r = ropes[side]; if (r.snapped) return false;      // after a snap, lift the finger before firing again
-  const a = r.cand || findAnchor(side);
+  if (zip || zipRest > 0) return false;                    // already flying at a talisman (a held finger fires right after the hop)
+  const a = r.cand && !(r.cand.spot && !r.cand.spot.alive) ? r.cand : aimAt(side);
   if (!a) return false;
+  if (a.spot) { zipStart(side, a.spot); return true; }
   r.anchor.copy(a); r.crane = a.crane || null;
   if (r.crane) craneTip(r.crane, r.anchor);                // the jib kept turning since the aim was taken
   rightV.set(-heading.z, 0, heading.x);
@@ -1240,6 +1265,10 @@ function snapWire(s) {
 function detach(side) {
   const r = ropes[side]; if (!r.on) return;
   r.on = false; r.mesh.visible = false;
+  if (zip && zip.side === side) {                          // let go of a talisman wire: right before the hit = perfect cut, earlier = just drop it
+    if (zipLeft() <= ZIP.WIN) { zip.fin = true; return; }
+    zip = null; vel.multiplyScalar(Math.min(1, ZIP.DROP_V / Math.max(vel.length(), 1))); vel.y = Math.max(vel.y, -10);   // no plunge when you change your mind on the way down
+  }
   if (!ropes.L.on && !ropes.R.on) {
     const sp = vel.length(); tutEvent('release', { sp });
     if (vel.y >= 16 && !onRoof && feat('spin')) flip = { t: 0, ang: 0, A: 0, lgR: Math.log10(Math.PI * 2 * Math.min(1.0, 0.4 + (vel.y - 16) * 0.03)) + spinLg };
@@ -1290,7 +1319,7 @@ window.addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft' || e.key === 'a') { keys.L = true; refreshHeld(); }
   if (e.key === 'ArrowRight' || e.key === 'd') { keys.R = true; refreshHeld(); }
   if ((e.key === ' ' || e.key === 'Enter') && state === 'tutready') tutBegin();
-  else if ((e.key === ' ' || e.key === 'Enter') && state !== 'play' && $('tutDone').hidden && $('rules').hidden && $('news').hidden) startGame();
+  else if ((e.key === ' ' || e.key === 'Enter') && state !== 'play' && $('tutDone').hidden && $('rules').hidden && $('news').hidden && $('trial').hidden) startGame();
   const jk = { w: 'up', s: 'down', q: 'left', e: 'right' }[e.key]; if (jk) fireJet(jk);
 });
 window.addEventListener('keyup', e => {
@@ -1303,7 +1332,7 @@ document.addEventListener('gesturestart', e => e.preventDefault());
 const $ = id => document.getElementById(id);
 let popT = 0;
 const YK_COMBO = 0.2, ykReach = () => 1 + Math.min(0.5, combo * 0.05);   // yokai hunt: each combo = +20% points and +5% slash reach (max +50%)
-const YK_SLAY = new Set(['小妖怪', '弱点斬り', '大妖怪討伐']);
+const YK_SLAY = new Set(['小妖怪', '弱点斬り', '一閃', '大妖怪討伐']);
 function bonus(pts, label, gold, spinN) {
   if (state !== 'play' || !feat(BONUS_FEAT[label.replace(/^\d+/, '')] || 'x')) return;
   if (mode === 'yokai' && !tut && !YK_SLAY.has(label)) {   // yokai hunt: tricks score nothing, but keep the combo going
@@ -1441,7 +1470,7 @@ function gameOver(why) {
                          : J('挑戦失敗… 目標 ' + fmtFit(challenge.score, 13) + ' pt まであと ' + fmtFit(nAdd(nSub(challenge.score, d), 1), 13) + ' pt', 'Challenge lost… ' + fmtFit(nAdd(nSub(challenge.score, d), 1), 13) + ' pt short of ' + fmtFit(challenge.score, 13) + ' pt'); } }
   $('best').innerHTML = isNew ? (nGt(prevBest, 0) ? J('前のベスト ', 'Previous best ') + fmtFit(prevBest, 13) + ' pt' : J('初めての記録', 'First record')) : J('ベスト ', 'Best ') + fmtFit(best, 13) + J(' pt（あと ', ' pt (') + fmtFit(nSub(best, d), 13) + J(' pt）', ' pt to go)');
   // breakdown
-  const order = ['小妖怪', '弱点斬り', '大妖怪討伐', 'アイテム', '橋くぐり', '橋に着地', '船に着地', 'すれすれ', 'Wスレスレ', '地面すれすれ', '着地', '回転ジャンプ', 'バックフリップ'];
+  const order = ['小妖怪', '弱点斬り', '一閃', '大妖怪討伐', 'アイテム', '橋くぐり', '橋に着地', '船に着地', 'すれすれ', 'Wスレスレ', '地面すれすれ', '着地', '回転ジャンプ', 'バックフリップ'];
   const ykRun = mode === 'yokai', rows = ykRun ? [] : [[J('移動距離 ', 'Distance ') + Math.floor(pathDist) + ' m', '', Math.round(stats.distPts)]];
   for (const k of order) if (stats.cat[k]) rows.push([labelT(k), '×' + stats.cat[k].n, stats.cat[k].pts]);
   const esc = t => String(t).replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[ch]);
@@ -1592,11 +1621,13 @@ const tryMode = (m, msg) => { if (!unlocked(m)) { retrigger($(MODE_BTN[m][0]), '
 $('startDopa').addEventListener('click', () => tryMode('dopa', J('ドパガキモード！', 'DOPA KID MODE!')));
 $('startSuper').addEventListener('click', () => tryMode('super', J('超ドパガキ！！', 'SUPER DOPA!!')));
 $('startKyoku').addEventListener('click', () => tryMode('kyoku', J('極ドパガキ！！！', 'MAX DOPA!!!')));
-$('startYokai').addEventListener('click', () => { startGame('yokai'); pop(J('妖怪退治！', 'YOKAI HUNT!')); });
+$('startYokai').addEventListener('click', () => { if (TRIAL) { $('title').hidden = true; $('trial').hidden = false; return; } startGame('yokai'); pop(J('妖怪退治！', 'YOKAI HUNT!')); });
+for (const [id, h] of [['trHook', 'hook'], ['trPull', 'pull'], ['trWide', 'wide']]) $(id).addEventListener('click', () => { ykHit = h; $('trial').hidden = true; startGame('yokai'); pop(J(HIT_NAME[h][0], HIT_NAME[h][1])); });
+$('trBack').addEventListener('click', () => { $('trial').hidden = true; $('title').hidden = false; });
 $('rulesBtn').addEventListener('click', () => { $('title').hidden = true; $('rules').hidden = false; });
 $('rulesClose').addEventListener('click', () => { $('rules').hidden = true; $('title').hidden = false; });
 // ---------- version & update history (newest first) ----------
-const VERSION = '1.3';
+const VERSION = '1.3', TRIAL = true;   // TRIAL: test build with the weak-spot picker (see HIT_NAME)
 const CHANGELOG = [
   { v: '1.3', date: '2026-12-02',
     ja: ['新モード「妖怪退治」を追加（最初から遊べる、タイトルで選択）', '道中に一つ目の小妖怪、1000mごとに巨大な影の大妖怪（影入道・影提灯）が出現', '新しい操作はなし：光る目やお札のすぐ近くを通り抜けると自動で斬る', '大妖怪は高さ240mの超巨大サイズ。体のまわりをぐるりと囲むお札の弱点は8個から（倒すほど増えて最大16個）、全部斬ると討伐', '得点は退治のみ。ほかの技はコンボをつなぐ', '妖怪退治ではコンボが強力（1コンボごとに得点+20%・斬れる範囲+5%、5秒続く）', '大妖怪のまわりに結界：当たると外へ跳ね返る（ゲームオーバーにはならない）。カメラが体に入ったときは半透明になる', '建物の間隔を少し広げた（全モード・全ステージ）'],
@@ -1611,7 +1642,7 @@ const CHANGELOG = [
     ja: ['最初のリリース：ワイヤーでビルの間を飛ぶネオンの夜の街', 'ジェット・巻き取り・屋上着地・橋くぐり・回転ジャンプ・バックフリップ・コンボ', '青・金・銀のアイテム', 'ドパガキ・超ドパガキ・極ドパガキモード（前のモード10回で解放）', 'チュートリアル（15ステップ）', '日本語／英語、結果シェアと挑戦コード'],
     en: ['First release: swing between buildings in a neon night city', 'Jet, reel-in, rooftop landing, bridge dives, spin jumps, backflips and combos', 'Blue, gold and silver items', 'DOPA KID, SUPER DOPA and MAX DOPA modes (unlock after 10 runs of the previous mode)', 'Tutorial (15 steps)', 'Japanese / English, result sharing and challenge codes'] },
 ];
-function showVersion() { $('verBtn').textContent = 'v' + VERSION + J(' ・ アップデート履歴', ' · Update history'); }
+function showVersion() { $('verBtn').textContent = 'v' + VERSION + (TRIAL ? J(' 試作', ' trial') : '') + J(' ・ アップデート履歴', ' · Update history'); }
 function showNews() {
   $('newsList').innerHTML = CHANGELOG.map(c => '<h2>v' + c.v + '<span>' + c.date + '</span></h2><ul>' + (isEN() ? c.en : c.ja).map(t => '<li>' + t + '</li>').join('') + '</ul>').join('');
   $('title').hidden = true; $('news').hidden = false;
@@ -1791,8 +1822,8 @@ function collide() {
 }
 function step(dt) {
   wT += dt; if (world === 'harbor') updateShips(pos.x, pos.z);
-  const attached = ropes.L.on || ropes.R.on;
-  vel.y -= P.G * dt;
+  const zipping = zipSteer(dt), attached = !zipping && (ropes.L.on || ropes.R.on);
+  if (!zipping) { vel.y -= P.G * dt; pullIn(dt); }
   if (attached) {
     const sp = vel.length();
     if (sp > 0.1) vel.addScaledVector(vel, (P.PUMP * accelMul * dt) / sp);
@@ -1802,7 +1833,7 @@ function step(dt) {
   }
   // keep moving forward
   const hs = Math.hypot(vel.x, vel.z);
-  if (hs < P.MINSPD && !(onRoof && onRoof.isShip)) { vel.x += heading.x * (P.MINSPD - hs) * 2 * dt; vel.z += heading.z * (P.MINSPD - hs) * 2 * dt; }
+  if (!zipping && hs < P.MINSPD && !(onRoof && onRoof.isShip)) { vel.x += heading.x * (P.MINSPD - hs) * 2 * dt; vel.z += heading.z * (P.MINSPD - hs) * 2 * dt; }
   const prevY = pos.y, prevX = pos.x, prevZ = pos.z;
   pos.addScaledVector(vel, dt);
   const hd = Math.hypot(vel.x, vel.z) * dt; pathDist += hd; if (mode !== 'yokai' || tut) { score = nAdd(score, hd * 10); stats.distPts += hd * 10; }
@@ -1824,6 +1855,7 @@ function step(dt) {
   for (const s of ['L', 'R']) {
     const r = ropes[s]; if (!r.on) continue;
     r.t = (r.t || 0) + dt;
+    if (zip && zip.side === s) { r.len = pos.distanceTo(r.anchor); continue; }   // a talisman wire pulls straight in (zipSteer), it does not swing
     if (r.t >= WIRE_LIFE) { snapWire(s); continue; }
     if (r.crane) { craneTip(r.crane, r.anchor); r.pivot.copy(r.anchor).add(r.cOff); }   // hanging from a turning crane
     tmp.subVectors(pos, r.pivot); const l = tmp.length();
@@ -1976,8 +2008,9 @@ function buildNyudo() {                    // 影入道: a giant one-eyed shadow
   ykPart(g, new THREE.SphereGeometry(2.6, 8, 6), -12.1, 9.6, 0);
   ykEye(g, 0, 40.5, 6.4, 2.5);
   g.scale.setScalar(BOSS_SCALE);
+  // limbs: [x1, y1, z1, x2, y2, z2, radius] in metres, turned with the body: parts that stick out past the ring of talismans (arms; tongue and mouth)
   // surface radius at world height y (robe: 45 m at the hem, 25 m at the shoulders)
-  return { g, name: ['影入道', 'KAGE-NYUDO'], bob: 0, base: 0, wall: [0, 170], surf: y => 45 - 20 * Math.min(1, y / 170) };
+  return { g, name: ['影入道', 'KAGE-NYUDO'], bob: 0, base: 0, limbs: [[37, 145, 0, 60, 48, 0, 13], [-37, 145, 0, -60, 48, 0, 13]], wall: [0, 170], surf: y => 45 - 20 * Math.min(1, y / 170) };
 }
 function buildLantern() {                  // 影提灯: a giant floating shadow lantern with glowing ribs and a lolling tongue
   const g = new THREE.Group();
@@ -1991,7 +2024,7 @@ function buildLantern() {                  // 影提灯: a giant floating shadow
   ykEye(g, 0, 34.5, 9.6, 2.5);
   g.scale.setScalar(BOSS_SCALE);
   // floats low: bottom cap ~9 m above the ground, body centre at 80 m, 50 m wide and 67.5 m tall (half sizes)
-  return { g, name: ['影提灯', 'SHADOW LANTERN'], bob: 1, base: -70, wall: [13, 147], surf: y => 50 * Math.sqrt(Math.max(0.02, 1 - ((y - 80) / 67.5) ** 2)) };
+  return { g, name: ['影提灯', 'SHADOW LANTERN'], bob: 1, base: -70, limbs: [[11, 5, 48, 4, 52, 48, 11], [-27, 50, 45, 27, 50, 45, 5]], wall: [13, 147], surf: y => 50 * Math.sqrt(Math.max(0.02, 1 - ((y - 80) / 67.5) ** 2)) };
 }
 const BOSS_TYPES = [buildNyudo(), buildLantern()];
 // each boss gets its own copies of its materials, so it can turn see-through while the camera is inside it
@@ -2057,8 +2090,120 @@ function solidAt(x, z, y, m) {
     for (const b of partsOf(cell(i, j))) if (x > b.minx - m && x < b.maxx + m && z > b.minz - m && z < b.maxz + m && y < b.h + m) return true;
   return false;
 }
+// ---------- wire onto a talisman ----------
+// While a giant stands, a tap hooks a talisman before any building. Hold: you are pulled straight in, slash it on contact
+// and hop up toward the next one (lift and tap again to go on). Letting go within the last WIN seconds = 一閃, double points.
+const ZIP = { V: 46, PULL: 14, WIN: 0.35, CONE: 0.4, UP: 26, FWD: 15, OUT: 5, REST: 0.15, DROP_V: 34, MAX_T: 4 };
+let zip = null, zipRest = 0, lostT = 0;
+// TRIAL BUILD ONLY: three ways to reach a weak spot, picked before a run, to choose one by feel. Drop this and keep the winner afterwards.
+//   hook = the wire hooks the talisman, pull = you curve into a talisman when you pass near it, wide = just a longer slash
+const HIT_NAME = { hook: ['刺す', 'HOOK'], pull: ['吸い寄せ', 'PULL-IN'], wide: ['範囲拡大', 'WIDE SLASH'] };
+let ykHit = 'hook';
+const spotR = () => (ykHit === 'wide' ? 20 : YK.SPOT_R) * ykReach();
+function pullIn(dt) {                      // trial 'pull': bend the flight toward the nearest talisman ahead (90 deg/s), speed unchanged
+  if (ykHit !== 'pull' || !isYokai() || !boss || boss.st !== 'stand' || onRoof) return;
+  const sp = vel.length(); if (sp < 5) return; let q = null, bd = 55;
+  for (const s of boss.spots) { if (!s.alive) continue; const d = s.world.distanceTo(pos); if (d < bd && T.subVectors(s.world, pos).dot(vel) > 0.6 * d * sp) { bd = d; q = s.world; } }
+  if (!q) return;
+  T.subVectors(q, pos).normalize(); const ang = Math.acos(Math.min(1, T.dot(vel) / sp));
+  T.multiplyScalar(sp); vel.lerp(T, Math.min(1, Math.PI / 2 * dt / Math.max(ang, 1e-3))).setLength(sp);
+}
+function openAir(x, y, z) {                // no building, bridge or crane within ~2 m of this point
+  if (y < 3) return false;
+  const ci = Math.round(x / CELL), cj = Math.round(z / CELL), hit = b => x > b.minx - 2 && x < b.maxx + 2 && z > b.minz - 2 && z < b.maxz + 2 && y < (b.isBridge ? b.y1 : b.h) + 1.2;
+  for (let i = ci - 1; i <= ci + 1; i++) for (let j = cj - 1; j <= cj + 1; j++) {
+    for (const b of partsOf(cell(i, j))) if (hit(b)) return false;
+    const br = bridge(i, j); if (br && y > br.y0 - 2 && hit(br)) return false;
+    const c = crane(i, j); if (c && hit(c)) return false;
+  }
+  return true;
+}
+function limbHit(x, y, z, pad) {           // inside (or within pad of) an arm or the lantern's tongue: a talisman there could not be seen
+  const c = Math.cos(boss.t.g.rotation.y), s = Math.sin(boss.t.g.rotation.y), dx = x - boss.x, dz = z - boss.z, lx = dx * c - dz * s, lz = dx * s + dz * c;
+  for (const [x1, y1, z1, x2, y2, z2, r] of boss.t.limbs) {
+    const ux = x2 - x1, uy = y2 - y1, uz = z2 - z1, t = Math.max(0, Math.min(1, ((lx - x1) * ux + (y - y1) * uy + (lz - z1) * uz) / (ux * ux + uy * uy + uz * uz)));
+    if (Math.hypot(lx - x1 - ux * t, y - y1 - uy * t, lz - z1 - uz * t) < r + pad) return true;
+  }
+  return false;
+}
+function zipClear(q, o) {                  // straight line from o (you) to q: through open air and not through the giant's barrier
+  const p = o || pos, dx = q.x - p.x, dy = q.y - p.y, dz = q.z - p.z, n = Math.ceil(Math.hypot(dx, dy, dz) / 3), w = boss.t.wall;
+  for (let k = 1; k < n; k++) {
+    const t = k / n, x = p.x + dx * t, y = p.y + dy * t, z = p.z + dz * t;
+    if (y > w[0] && y < w[1] && Math.hypot(x - boss.x, z - boss.z) < boss.t.surf(y) + 0.5) return false;
+    if (limbHit(x, y, z, 0)) return false;
+    if (k > 1 && !openAir(x, y, z)) return false;
+  }
+  return true;
+}
+function ykAim() {                         // best talisman to hook: near, in front, in clear view. Either side hooks it, so there is never a wrong finger
+  if (ykHit !== 'hook' || !isYokai() || zip || !boss || boss.st !== 'stand') return null;
+  const list = []; let n = 0;
+  for (const s of boss.spots) {
+    if (!s.alive) continue; n++;                           // spots are stored in path order: lean toward the next one on the path
+    const dx = s.world.x - pos.x, dz = s.world.z - pos.z, d = s.world.distanceTo(pos);
+    if (d > P.RANGE) continue;
+    const f = (dx * heading.x + dz * heading.z) / (Math.hypot(dx, dz) || 1);
+    if (f < ZIP.CONE) continue;
+    list.push({ s, v: d - f * 40 + Math.min(n, 5) * 12 });
+  }
+  list.sort((a, b) => a.v - b.v);
+  for (const c of list) if (zipClear(c.s.world)) { const a = c.s.world.clone(); a.spot = c.s; return a; }
+  return null;
+}
+function zipStart(side, spot) {
+  const r = ropes[side], o = side === 'L' ? 'R' : 'L';
+  r.anchor.copy(spot.world); r.pivot.copy(spot.world); r.crane = null; r.len = r.len0 = pos.distanceTo(spot.world); r.reelReq = 0; r.t = 0; r.on = true; r.mesh.visible = true;
+  zip = { spot, side, t: 0, fin: false, v: Math.min(MAXV, Math.max(ZIP.V, vel.length())) };
+  if (ropes[o].on) { detach(o); ropes[o].snapped = held[o]; }
+  endFlip(); uHist.length = 0;
+}
+const zipLeft = () => zip ? Math.max(0, pos.distanceTo(zip.spot.world) - spotR()) / zip.v : Infinity;   // seconds until the slash
+function zipSteer(dt) {                    // drives the velocity while a talisman wire pulls you in; returns true if it did
+  zipRest = Math.max(0, zipRest - dt);
+  if (!zip) return false;
+  zip.t += dt;
+  if (!zip.spot.alive || !boss || boss.st !== 'stand' || zip.t > ZIP.MAX_T) { const s = zip.side; zip = null; detach(s); return false; }
+  T.subVectors(zip.spot.world, pos).setLength(zip.v);
+  vel.lerp(T, 1 - Math.exp(-ZIP.PULL * dt));
+  return true;
+}
+function zipHop() {                        // after the slash: hop up and round the giant, so that the next talisman comes into view
+  const s = zip.side, r = ropes[s]; zip = null; zipRest = ZIP.REST;
+  if (r.on) { r.on = false; r.mesh.visible = false; r.snapped = held[s]; }   // still holding: lift the finger before the next one
+  ropes.L.cand = ropes.R.cand = null; aimTimer = 0; uHist.length = 0; onRoof = null;
+  let b = hopPlan();
+  if (!b.see && boss.st === 'stand' && boss.left > 0) { bossSpots(); b = hopPlan(); }   // the rest are all out of view: they drift round to your side
+  vel.set(b.x, b.y, b.z); { const h = Math.hypot(b.x, b.z) || 1; heading.set(b.x / h, 0, b.z / h); }
+}
+// try a few hops and take the one that brings a talisman into clear view soonest (or, failing that, stays in the air longest)
+function hopPlan() {
+  let ox = pos.x - boss.x, oz = pos.z - boss.z; { const l = Math.hypot(ox, oz) || 1; ox /= l; oz /= l; }
+  const alive = boss.spots.filter(q => q.alive), near = alive.slice(0, 3).concat(alive.slice(3).sort((a, b) => a.world.distanceTo(pos) - b.world.distanceTo(pos)).slice(0, 3)), nb = near[0] && near[0].world;
+  let dx = nb ? nb.x - pos.x : heading.x, dz = nb ? nb.z - pos.z : heading.z, l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
+  const inn = dx * ox + dz * oz; if (inn < 0) { dx -= ox * inn; dz -= oz * inn; }                          // go round the barrier, not into it
+  l = Math.hypot(dx, dz); if (l < 0.2) { dx = -oz; dz = ox; l = 1; } dx /= l; dz /= l;
+  const best = { v: Infinity, x: 0, y: ZIP.UP, z: 0, see: false };
+  for (const up of [ZIP.UP, ZIP.UP + 7]) for (const a of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.4, -2.4]) {
+    const c = Math.cos(a), n = Math.sin(a), vx = (dx * c - dz * n) * ZIP.FWD + ox * ZIP.OUT, vz = (dx * n + dz * c) * ZIP.FWD + oz * ZIP.OUT, h = Math.hypot(vx, vz) || 1;
+    let sc = Infinity, t = 0.15;
+    for (; t < 1.6; t += 0.15) {
+      ykS.set(pos.x + vx * t, pos.y + up * t - P.G * t * t / 2, pos.z + vz * t);
+      if (!openAir(ykS.x, ykS.y, ykS.z)) break;
+      if (sc === Infinity && t > 0.25) for (const q of near) {
+        const ex = q.world.x - ykS.x, ez = q.world.z - ykS.z;
+        if ((ex * vx + ez * vz) / (h * (Math.hypot(ex, ez) || 1)) > ZIP.CONE + 0.1 && q.world.distanceTo(ykS) < P.RANGE - 5 && zipClear(q.world, ykS)) { sc = t; break; }
+      }
+    }
+    const v = (t < 1.5 ? 20 - t * 8 : 0) + (sc === Infinity ? 5 : sc) + Math.abs(a) * 0.05 + (up > ZIP.UP ? 0.1 : 0);
+    if (v < best.v) { best.v = v; best.x = vx; best.y = up; best.z = vz; best.see = sc < Infinity && t > sc + 0.35; }
+    if (v < 0.4) break;
+  }
+  return best;
+}
 function ykReset() {
-  smalls.length = 0; smallT = 1.5; nextBoss = YK.FIRST_BOSS; bossNo = 0;
+  zip = null; zipRest = 0; lostT = 0;
+  smalls.length = 0; smallT = 1.5; nextBoss = TRIAL ? 200 : YK.FIRST_BOSS; bossNo = 0;
   if (boss) boss.t.g.visible = false; boss = null;
   for (const m of [smBody, smRim, smEye, smHorn, smTail, spPaper, spSeal, spHalo]) m.count = 0;
   for (const s of slashes) s.m.visible = false;
@@ -2096,16 +2241,31 @@ function bossSpots() {
     const ang = fa + a * Math.PI * 2 / 16, dx = Math.cos(ang), dz = Math.sin(ang), list = [];
     for (const y of SPOT_HEIGHTS) {
       const r = B.t.surf(y) + 3, x = B.x + dx * r, z = B.z + dz * r;
-      if (y >= B.t.wall[0] - 4 && !solidAt(x, z, y, 6)) list.push({ x, y, z, dx, dz });
+      if (y >= B.t.wall[0] - 4 && !solidAt(x, z, y, 6) && !limbHit(x, y, z, 5)) list.push({ x, y, z, dx, dz, a });
     }
     // vary the height from one direction to the next
     if (list.length) { const k = a % list.length; dirs.push(list.slice(k).concat(list.slice(0, k))); }
   }
-  // deal directions in golden-ratio order: any count of spots ends up spread evenly round the boss, starting with the side facing you
+  // first lay a path: each talisman can be hooked from the hop off the one before it, winding round the giant at changing heights
+  const need = B.want - B.cut, cand = [], used = new Set(), all = [];
+  dirs.forEach(L => all.push(...L));
+  const far = c => cand.every(o => Math.hypot(o.x - c.x, o.y - c.y, o.z - c.z) > 24), P0 = new THREE.Vector3();
+  let cur = null;
+  for (const c of all) { const ex = c.x - pos.x, ez = c.z - pos.z, d = Math.hypot(ex, c.y - pos.y, ez) - (zipClear(c) ? 200 : 0) - (ex * heading.x + ez * heading.z > 0.5 * Math.hypot(ex, ez) ? 60 : 0); if (!cur || d < cur.d) cur = { c, d }; }
+  for (let c = cur && cur.c; c && cand.length < need;) {
+    cand.push(c); used.add(c); P0.set(c.x + c.dx * 8, c.y + 11, c.z + c.dz * 8);
+    let nx = null, bs = Infinity;
+    for (const q of all) {
+      if (used.has(q) || !far(q)) continue;
+      const turn = ((q.a - c.a) % 16 + 16) % 16, v = Math.abs(turn - 3) + (turn > 8 ? 6 : 0) + (q.y === c.y ? 1.5 : 0) + Math.abs(q.y - c.y) * 0.02;
+      if (v < bs && zipClear(q, P0)) { bs = v; nx = q; }
+    }
+    c = nx;
+  }
+  // then fill up in golden-ratio order: any count of spots ends up spread evenly round the boss, starting with the side facing you
   const order = dirs.map((d, k) => k).sort((a, b) => (a * 0.618034) % 1 - (b * 0.618034) % 1);
-  const cand = [], need = B.want - B.cut;
   for (let pass = 0; cand.length < need && pass < SPOT_HEIGHTS.length; pass++)
-    for (const k of order) { const L = dirs[k]; if (pass < L.length && cand.length < need) cand.push(L[pass]); }
+    for (const k of order) { const L = dirs[k]; if (pass < L.length && cand.length < need && !used.has(L[pass])) cand.push(L[pass]); }
   B.spots = cand.map(c => ({ world: new THREE.Vector3(c.x, c.y, c.z), q: new THREE.Quaternion().setFromUnitVectors(ZAXIS, T.set(c.dx, 0, c.dz)), alive: true }));
   B.n = B.cut + B.spots.length; B.left = B.spots.length;
 }
@@ -2140,7 +2300,7 @@ function ykStep(dt) {
   if (!boss && pathDist >= nextBoss) spawnBoss();
   if (boss) {
     const B = boss, g = B.t.g;
-    if (B.st === 'rise') { B.k = Math.min(1, B.k + dt / 2.2); if (B.k >= 1) { B.st = 'stand'; bossSpots(); ykHud(); } }
+    if (B.st === 'rise') { B.k = Math.min(1, B.k + dt / 2.2); if (B.k >= 1) { B.st = 'stand'; bossSpots(); ykHud(); if (bossNo === 1 && !B.cut) ykHit === 'hook' && pop(J('押してお札に刺せ！', 'TAP TO HOOK A TALISMAN!')); } }
     else if (B.st === 'sink') { B.k = Math.max(0, B.k - dt / 1.2); if (B.k <= 0) bossRise(); }
     else if (B.st === 'die') { B.k = Math.max(0, B.k - dt / 1.8); if (B.k <= 0) { g.visible = false; boss = null; } }
     if (boss) {
@@ -2148,10 +2308,18 @@ function ykStep(dt) {
       g.position.set(B.x, B.t.base - YK.SINK * (1 - e) + (B.t.bob ? Math.sin(time * 1.1) * 4 : 0), B.z);
       if (B.st === 'stand') {
         for (const s of B.spots) {
-          if (!s.alive || segDist(ykPrev, pos, s.world) >= YK.SPOT_R * ykReach()) continue;
-          s.alive = false; B.left--; B.cut++; stats.spots++; slashFx(s.world, true); bonus(YK.SPOT_PTS, '弱点斬り', true);
-          if (B.cut >= B.n && B.n >= B.want) { bossDefeated(); break; }
+          if (!s.alive || segDist(ykPrev, pos, s.world) >= spotR()) continue;
+          const z = zip && zip.spot === s ? zip : null, fin = !!z && z.fin;
+          s.alive = false; B.left--; B.cut++; stats.spots++; slashFx(s.world, true); bonus(YK.SPOT_PTS * (fin ? 2 : 1), fin ? '一閃' : '弱点斬り', true);
+          if (B.cut >= B.n && B.n >= B.want) { bossDefeated(); if (z) zipHop(); break; }
           ykHud();
+          if (z) { zipHop(); break; }                        // the hop may re-deal the talismans, so stop walking the old list
+        }
+        // near the giant but nothing to hook for a while: the talismans drift round to your side
+        if (B.st === 'stand' && ykHit === 'hook' && B.left > 0) {
+          const seen = zip || (ropes.L.cand && ropes.L.cand.spot) || (ropes.R.cand && ropes.R.cand.spot);
+          lostT = seen || Math.hypot(B.x - pos.x, B.z - pos.z) > 120 ? 0 : lostT + dt;
+          if (lostT > 2.5) { lostT = 0; bossSpots(); }
         }
         // left behind (or every reachable spot on this side is cut): melt into the shadows and rise again ahead of you
         const dx = B.x - pos.x, dz = B.z - pos.z, d = Math.hypot(dx, dz);
@@ -2201,7 +2369,7 @@ function ykHud() {
 const ykScr = new THREE.Vector3();
 function ykArrow() {
   const el = $('ykArrow');
-  if (!isYokai() || state !== 'play' || !boss || boss.st === 'die') { el.hidden = true; return; }
+  if (!isYokai() || state !== 'play' || !boss || boss.st === 'die' || zip || (ropes.L.cand && ropes.L.cand.spot) || (ropes.R.cand && ropes.R.cand.spot)) { el.hidden = true; return; }   // a talisman mark already shows the way
   let tgt = null, bd = Infinity;                             // nearest live weak spot (or the boss itself while it moves)
   if (boss.st === 'stand') for (const s of boss.spots) if (s.alive) { const d = s.world.distanceTo(pos); if (d < bd) { bd = d; tgt = s.world; } }
   if (!tgt) tgt = ykS.set(boss.x, 40, boss.z);
@@ -2241,7 +2409,7 @@ function frame(now) {
   if (aimTimer <= 0 && state === 'play' && !paused) {
     aimTimer = 0.08;
     for (const s of ['L', 'R']) {
-      const r = ropes[s]; r.cand = r.on ? null : findAnchor(s);
+      const r = ropes[s]; r.cand = r.on || zip ? null : s === 'R' && ropes.L.cand && ropes.L.cand.spot ? ropes.L.cand : aimAt(s);
       r.mark.visible = false;
       $('pad' + s).classList.toggle('ready', !!r.cand);
     }
@@ -2278,7 +2446,7 @@ function frame(now) {
       el.querySelector('em').textContent = (reeling ? '▲ ' : '') + Math.round(r.len) + ' m';
       const span = Math.max(1, (r.len0 || r.len) - 8);
       el.querySelector('u').style.transform = 'scaleX(' + Math.max(0.02, Math.min(1, (r.len - 8) / span)) + ')';
-      el.querySelector('small').textContent = reeling ? J('巻き取り中', 'REELING') : J('上スライドで巻き取り', 'SLIDE UP TO REEL');
+      el.querySelector('small').textContent = reeling ? J('巻き取り中', 'REELING') : zip ? J('直前に離す', 'LET GO LATE') : J('上スライドで巻き取り', 'SLIDE UP TO REEL');
       el.classList.toggle('reeling', reeling);
     }
   }
@@ -2321,8 +2489,11 @@ function frame(now) {
   // screen-space aim reticles: where a tap would fire the wire right now
   for (const s of ['L', 'R']) {
     const el = $('ret' + s), r = ropes[s];
-    let show = state === 'play' && !paused && !r.on && !!r.cand;
+    let show = state === 'play' && !paused && !r.on && !zip && !!r.cand;
+    const cut = show && !!r.cand.spot;
+    if (cut && s === 'R' && !$('retL').hidden && ropes.L.cand && ropes.L.cand.spot === r.cand.spot) show = false;   // both sides hook the same talisman: one mark is enough
     if (show) {
+      const lb = cut ? J('斬', 'CUT') : s; if (el.lastElementChild.textContent !== lb) { el.lastElementChild.textContent = lb; el.classList.toggle('cut', cut); }
       const v = tmp.copy(r.cand).project(camera);
       const W = window.innerWidth, H = window.innerHeight, mx = 34, myT = 96, myB = 120;
       const sx = (v.x + 1) / 2 * W, sy = (1 - v.y) / 2 * H, behind = v.z > 1;
@@ -2344,6 +2515,16 @@ function frame(now) {
     }
     el.hidden = !show;
   }
+  {
+    const el = $('issen'); let show = state === 'play' && !!zip && !zip.fin;
+    if (show) {
+      const v = tmp.copy(zip.spot.world).project(camera), left = zipLeft(), now = left <= ZIP.WIN; show = v.z < 1;
+      el.classList.toggle('now', now);
+      el.style.transform = 'translate(' + ((v.x + 1) / 2 * window.innerWidth).toFixed(1) + 'px,' + ((1 - v.y) / 2 * window.innerHeight).toFixed(1) + 'px)';
+      el.firstElementChild.style.transform = 'scale(' + (now ? 1 : 1 + Math.min(1, (left - ZIP.WIN) / 0.7) * 2.2).toFixed(2) + ')';
+    }
+    el.hidden = !show;
+  }
   ykArrow();
   renderer.render(scene, camera);
 }
@@ -2352,7 +2533,7 @@ reset();
 requestAnimationFrame(frame);
 
 // test hook
-window.__wc = { get boss() { return boss; }, smalls, get stats() { return stats; }, spawnBoss, renderer, camera, step, findAnchor, attach, detach, rebuildCity, heading, get state() { return state; }, set state(v) { state = v; }, pos, vel, ropes, held, setHeld, startGame, P, get dist() { return maxDist; }, get score() { return score; }, get flip() { return flip; }, get onRoof() { return onRoof; }, fireJet, get jetCD() { return jetCD; }, activeItems, bridge, get tut() { return tut; }, startTutorial, get challenge() { return challenge; }, set challenge(v) { challenge = v; }, setLang: l => { lang = l; applyLang(); }, pickStage, get world() { return world; }, get stage() { return stage; }, ships, craneList, crane, get wT() { return wT; }, roofUnder, get plays() { return plays; } };
+window.__wc = { get boss() { return boss; }, get zip() { return zip; }, aimAt, ZIP, YK, get hit() { return ykHit; }, set hit(v) { ykHit = v; }, smalls, get stats() { return stats; }, spawnBoss, renderer, camera, step, findAnchor, attach, detach, rebuildCity, heading, get state() { return state; }, set state(v) { state = v; }, pos, vel, ropes, held, setHeld, startGame, P, get dist() { return maxDist; }, get score() { return score; }, get flip() { return flip; }, get onRoof() { return onRoof; }, fireJet, get jetCD() { return jetCD; }, activeItems, bridge, get tut() { return tut; }, startTutorial, get challenge() { return challenge; }, set challenge(v) { challenge = v; }, setLang: l => { lang = l; applyLang(); }, pickStage, get world() { return world; }, get stage() { return stage; }, ships, craneList, crane, get wT() { return wT; }, roofUnder, get plays() { return plays; } };
 })();
 </script>
 </body>
