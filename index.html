@@ -58,6 +58,19 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--night);color:var
 @keyframes ret{50%{transform:scale(0.82)}}
 @media (prefers-reduced-motion:reduce){.reticle i{animation:none}}
 #paused{position:fixed;left:50%;top:42%;transform:translateX(-50%);font:700 22px var(--display);letter-spacing:.12em;color:var(--ink);text-shadow:0 0 12px rgba(53,242,255,.7);pointer-events:none}
+.hudR{display:flex;align-items:flex-start;gap:12px}
+#pauseBtn{pointer-events:auto;box-sizing:border-box;width:48px;height:48px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;gap:5px;
+  background:rgba(8,5,18,.6);border:1.5px solid rgba(255,255,255,.55);touch-action:none;-webkit-tap-highlight-color:transparent}
+#pauseBtn i{width:5px;height:18px;border-radius:2px;background:#fff}
+#pauseBtn:active{background:rgba(53,242,255,.35)}
+#pause{z-index:6;overflow-y:auto;padding-block:12px}
+#pause .card{gap:12px;max-width:300px}
+#pause h2{margin:0;font:700 28px/1.3 var(--display);letter-spacing:.08em}
+#pause p{margin:0 0 8px;font-size:16px;line-height:1.5;color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#pause button{width:100%;min-height:52px;margin:0;font-size:18px;letter-spacing:.04em}
+#pause button:active{filter:brightness(.8)} #pause .ghost:active{background:rgba(255,255,255,.18)}
+#pause button:focus-visible,#pauseBtn:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+#count{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);font:700 96px/1 var(--display);color:#fff;text-shadow:0 0 6px #000,0 0 18px var(--cyan);pointer-events:none;z-index:6}
 #warn{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);font:700 14px var(--body);color:var(--magenta);
   letter-spacing:.1em;pointer-events:none;opacity:0}
 .overlay{position:fixed;inset:0;display:grid;place-items:center;background:rgba(8,5,18,.72);backdrop-filter:blur(3px);
@@ -280,7 +293,8 @@ body.harbor .overlay#title{background:rgba(40,14,28,.55)}
 <div class="hud">
   <div class="stat"><b id="score">0</b><small>pt · <span id="dist">0</span> m</small><em id="mul" hidden></em><em id="target" hidden></em>
     <div id="combo" class="off"><span class="lbl">COMBO</span><b id="comboN">0</b><span id="comboMax">/ 10</span><i><u id="comboBar"></u></i></div></div>
-  <div class="stat r"><b id="spd">0</b><small>km/h</small></div>
+  <div class="hudR"><div class="stat r"><b id="spd">0</b><small>km/h</small></div>
+    <button id="pauseBtn" type="button" aria-label="一時停止 / Pause" hidden><i></i><i></i></button></div>
 </div>
 <div class="pads"><div class="pad L" id="padL">L</div><div class="pad R" id="padR">R</div>
   <span class="len L" id="lenL" hidden><em></em><i><u></u></i><small data-en="REEL">巻き取り</small></span><span class="len R" id="lenR" hidden><em></em><i><u></u></i><small data-en="REEL">巻き取り</small></span></div>
@@ -401,6 +415,16 @@ body.harbor .overlay#title{background:rgba(40,14,28,.55)}
     <div class="btns"><button class="go" id="tutGo" type="button" data-en="Play for real">本番スタート</button><button class="ghost" id="tutTitle" type="button" data-en="Title">タイトルへ</button></div>
   </div>
 </div>
+<div class="overlay" id="pause" role="dialog" aria-modal="true" aria-labelledby="pauseT" hidden>
+  <div class="card">
+    <h2 id="pauseT" data-en="Paused">一時停止中</h2>
+    <p id="pauseInfo"></p>
+    <button class="go" id="pResume" type="button" data-en="Resume">つづける</button>
+    <button class="ghost" id="pRestart" type="button">最初から</button>
+    <button class="ghost" id="pTitle" type="button" data-en="Quit to title">タイトルへ</button>
+  </div>
+</div>
+<div id="count" role="status" hidden></div>
 <div class="overlay" id="over" hidden>
   <div class="card result">
     <p class="why" id="why">ビルに激突</p>
@@ -1003,7 +1027,7 @@ function jetEmit(n) {
 }
 let jetMul = 1, jetMax = JET_CD;                         // gold items shorten the cooldown (x0.95 each)
 function fireJet(dir) {
-  if (state !== 'play' || !$('tune').hidden || jetCD > 0 || !feat('jet')) return;
+  if (state !== 'play' || halted() || jetCD > 0 || !feat('jet')) return;
   rightV.set(-heading.z, 0, heading.x);
   if (dir === 'up') jetDir.set(0, 1, 0); else if (dir === 'down') jetDir.set(0, -1, 0);
   else jetDir.copy(rightV).multiplyScalar(dir === 'right' ? 1 : -1);
@@ -1235,7 +1259,7 @@ function setHeld(s, v) {
   if (held[s] === v) return; held[s] = v;
   if (!v) ropes[s].snapped = false;
   document.getElementById('pad' + s).classList.toggle('on', v);
-  if (state !== 'play' || !$('tune').hidden) return;
+  if (state !== 'play' || halted()) return;
   if (v) attach(s); else detach(s);
 }
 const keys = { L: false, R: false }; let mouseSide = null;
@@ -1245,7 +1269,7 @@ const touchY = new Map();
 const reelK = r => Math.min(2.5, Math.max(0.6, r.len / 30));
 function reelBy(side, px) {
   const r = ropes[side];
-  if (state === 'play' && r.on && px > 0 && $('tune').hidden && feat('reel')) r.reelReq = Math.min(30 * reelK(r), r.reelReq + px * REEL_PER_PX * reelK(r));
+  if (state === 'play' && r.on && px > 0 && !halted() && feat('reel')) r.reelReq = Math.min(30 * reelK(r), r.reelReq + px * REEL_PER_PX * reelK(r));
 }
 canvas.addEventListener('touchstart', e => { e.preventDefault(); for (const t of e.changedTouches) { touches.set(t.identifier, sideOf(t.clientX)); touchY.set(t.identifier, t.clientY); } refreshHeld(); }, { passive: false });
 canvas.addEventListener('touchmove', e => {
@@ -1265,6 +1289,7 @@ window.addEventListener('mousemove', e => { if (mouseSide) { reelBy(mouseSide, m
 window.addEventListener('mouseup', () => { mouseSide = null; refreshHeld(); });
 window.addEventListener('keydown', e => {
   if (e.repeat) return;
+  if (e.key === 'Escape' || e.key === 'p') { if (pauseSt === 'menu') resumeGame(); else pauseGame(); return; }
   if (e.key === 'ArrowLeft' || e.key === 'a') { keys.L = true; refreshHeld(); }
   if (e.key === 'ArrowRight' || e.key === 'd') { keys.R = true; refreshHeld(); }
   if ((e.key === ' ' || e.key === 'Enter') && state === 'tutready') tutBegin();
@@ -1385,12 +1410,13 @@ function endFlip() {
 function pop(text) { $('pop').textContent = text; $('pop').style.opacity = 1; popT = 0.7; }
 function startGame(m) {
   if (typeof m === 'string') mode = m;
-  tutEnd(); setWorld(stage);
+  endPause(); tutEnd(); setWorld(stage);
   $('title').hidden = true; $('over').hidden = true; reset(); state = 'play'; chalWon = false; $('target').hidden = true; $('sharePanel').hidden = true;
   touches.clear(); held.L = held.R = false; keys.L = keys.R = false; mouseSide = null;
   $('padL').classList.remove('on'); $('padR').classList.remove('on');
   pop('TAP!');
 }
+function keepBest(d) { bests[mode] = d; try { localStorage.setItem(bestKey(world, mode), saveNum(d)); } catch (e) {} return d; }
 function gameOver(why) {
   if (state !== 'play') return;
   if (tut) { tutRespawn(why); return; }
@@ -1403,7 +1429,7 @@ function gameOver(why) {
   { const um = $('unlockMsg'), now = !hadHarbor && stageOpen('harbor'); um.hidden = !now; if (now) um.textContent = J('新ステージ「夕暮れの港」が解放された！タイトルで選べます', 'New stage unlocked: SUNSET HARBOR! Pick it on the title screen'); }
   best = bests[mode];
   const d = nFloor(score), prevBest = best, isNew = nGt(d, prevBest) && nGt(d, 0);
-  if (isNew) { best = bests[mode] = d; try { localStorage.setItem(bestKey(world, mode), saveNum(best)); } catch (e) {} }
+  if (isNew) best = keepBest(d);
   $('overMode').textContent = (world === 'harbor' ? STAGE_NAME.harbor + ' ・ ' : '') + (MODE_NAME[mode] ? MODE_NAME[mode] + ' ・ ' : '');
   $('why').textContent = labelT(why);
   $('record').hidden = !isNew; lastScore = d; $('sharePanel').hidden = true;
@@ -1565,8 +1591,11 @@ $('startKyoku').addEventListener('click', () => tryMode('kyoku', J('極ドパガ
 $('rulesBtn').addEventListener('click', () => { $('title').hidden = true; $('rules').hidden = false; });
 $('rulesClose').addEventListener('click', () => { $('rules').hidden = true; $('title').hidden = false; });
 // ---------- version & update history (newest first) ----------
-const VERSION = '1.2';
+const VERSION = '1.2.1';
 const CHANGELOG = [
+  { v: '1.2.1', date: '2026-12-29',
+    ja: ['一時停止メニューを追加（プレイ中に右上のボタン、PCは Esc か P）。つづける・最初から・タイトルへ が選べる', '再開は 3・2・1 のカウントダウンつき。その間に指を置き直せば、つかまっていたワイヤーもそのまま続く', '別のアプリに切り替えたり画面をロックしたりすると、自動で一時停止', '途中でやめても、ベストを超えていれば記録される'],
+    en: ['Added a pause menu (top-right button while playing, Esc or P on a keyboard): resume, restart or quit to title', 'Resuming starts with a 3-2-1 countdown. Put your finger back during it and your wire holds', 'Switching apps or locking the screen pauses the game automatically', 'Quitting mid-run still saves your score if it beats your best'] },
   { v: '1.2', date: '2026-11-25',
     ja: ['新ステージ「夕暮れの港」を追加（どのモードでも合計10回遊ぶと解放、タイトルのメニュー上で選べる）', '港の建物は低め（高いビルなし）で、屋根つき倉庫・丸いタンク・L字ビル・段々ビル・コンテナなど形いろいろ', 'ゆっくり回るクレーン：先端にワイヤーを刺すと、刺したまま一緒に動く', '低く進む船：緑の甲板に着地すると休める（+500pt）。船は動き続けるので飛び立ちに注意', '船が通る水路は青い水で表示', 'ベスト記録はステージごとに保存。港の挑戦コードは H から始まる（例 HN-12345）'],
     en: ['New stage: SUNSET HARBOR (unlocks after 10 runs in any mode; pick it at the top of the title menu)', 'Harbor buildings are low (no towers) and come in many shapes: gabled warehouses, round tanks, L-shaped and stepped buildings, container stacks', 'Slowly turning cranes: hook the tip and it carries your wire along', 'Low ships: land on the green deck to rest (+500pt). The ship keeps moving, so time your take-off', 'Ship lanes are shown as blue water', 'Best scores are kept per stage. Harbor challenge codes start with H (e.g. HN-12345)'] },
@@ -1681,7 +1710,7 @@ function tutEnd() { tut = null; $('tut').hidden = true; $('tutDone').hidden = tr
 function startTutorial() {
   startGame('normal'); setWorld('city'); tut = { i: 0, s: { v: 0 }, clear: 0 }; document.body.classList.add('tutorial'); tutSet(0);   // the tutorial always runs in the city
 }
-function toTitle() { tutEnd(); setWorld(stage); showBests(); $('over').hidden = true; reset(); state = 'title'; $('title').hidden = false; $('spin').hidden = true; $('feed').textContent = ''; }
+function toTitle() { endPause(); tutEnd(); setWorld(stage); showBests(); $('over').hidden = true; reset(); state = 'title'; $('title').hidden = false; $('spin').hidden = true; $('feed').textContent = ''; }
 const tapBtn = (id, fn) => { const el = $(id); el.addEventListener('click', fn); for (const ev of ['touchstart', 'mousedown']) el.addEventListener(ev, e => e.stopPropagation()); };
 tapBtn('tutStart', startTutorial);
 tapBtn('tutSkip', () => { if (tut && !tut.clear) tutSet(tut.i + 1); });
@@ -1714,6 +1743,57 @@ function jetPress(x, y) {
 }
 $('jet').addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); const t = e.changedTouches[0]; jetPress(t.clientX, t.clientY); }, { passive: false });
 $('jet').addEventListener('mousedown', e => { e.preventDefault(); e.stopPropagation(); jetPress(e.clientX, e.clientY); });
+
+// ---------- pause ----------
+// '' = running, 'menu' = pause menu open, 'count' = short countdown before the game moves again.
+// The whole world (wires, combo, jet cooldown, ships…) stands still until the countdown ends.
+const COUNT_FROM = 3, COUNT_STEP = 0.6;
+let pauseSt = '', countT = 0, pauseDraw = 0;
+function halted() { return !!pauseSt || !$('tune').hidden; }
+function pauseGame() {
+  if (state !== 'play' || pauseSt === 'menu') return;
+  pauseSt = 'menu'; $('count').hidden = true;
+  $('pauseInfo').textContent = tut ? J('チュートリアル ', 'Tutorial ') + (tut.i + 1) + ' / ' + TUT.length
+    : playLabel(world, mode) + J(' ・ ', ' · ') + fmtFit(nFloor(score), 13) + ' pt';
+  $('pRestart').textContent = tut ? J('このお題をやり直す', 'Retry this step') : J('最初から', 'Restart');
+  $('pause').hidden = false;
+}
+function resumeGame() {
+  if (pauseSt !== 'menu') return;
+  pauseSt = 'count'; countT = COUNT_FROM * COUNT_STEP; $('pause').hidden = true;
+  if (document.activeElement) document.activeElement.blur();
+  $('count').textContent = COUNT_FROM; $('count').hidden = false;
+}
+function countTick(dt) {
+  if (pauseSt !== 'count') return;
+  countT -= dt;
+  if (countT > 0) { const n = String(Math.ceil(countT / COUNT_STEP)); if ($('count').textContent !== n) $('count').textContent = n; return; }
+  endPause();
+  // a wire stays only if its side is being held when the game starts moving again
+  for (const s of ['L', 'R']) if (ropes[s].on && !held[s]) detach(s);
+}
+function endPause() { pauseSt = ''; $('pause').hidden = true; $('count').hidden = true; }
+// leaving mid-run: a new best is still kept (the run does not count toward unlocks)
+function leaveRun() { const d = nFloor(score); if (!tut && nGt(d, bests[mode])) keepBest(d); }
+// act on touch directly: iOS sends no click while another finger is still on the screen
+$('pauseBtn').addEventListener('touchstart', e => { e.preventDefault(); pauseGame(); }, { passive: false });
+$('pauseBtn').addEventListener('click', pauseGame);
+function menuBtn(id, fn) {
+  const el = $(id), run = () => { if (pauseSt === 'menu') fn(); };
+  el.addEventListener('click', run);
+  el.addEventListener('touchend', e => {
+    e.preventDefault(); const t = e.changedTouches[0], r = el.getBoundingClientRect();
+    if (t.clientX >= r.left && t.clientX <= r.right && t.clientY >= r.top && t.clientY <= r.bottom) run();
+  }, { passive: false });
+}
+menuBtn('pResume', resumeGame);
+menuBtn('pRestart', () => { if (tut) { endPause(); tutSet(tut.i); } else { leaveRun(); startGame(); } });
+menuBtn('pTitle', () => { leaveRun(); toTitle(); });
+// switching apps or locking the phone pauses too; fingers and keys held at that moment are gone
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) return;
+  pauseGame(); touches.clear(); touchY.clear(); keys.L = keys.R = false; mouseSide = null; refreshHeld();
+});
 
 // ---------- physics ----------
 function roofUnder(x, z) {
@@ -1888,10 +1968,15 @@ let last = performance.now(), aimTimer = 0;
 function frame(now) {
   requestAnimationFrame(frame);
   let dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (pauseSt) {                                          // paused: nothing in the world moves, redraw only a few times a second
+    frame.prev = now; countTick(dt);
+    if (pauseSt && now - pauseDraw > 250) { pauseDraw = now; renderer.render(scene, camera); }
+    if (pauseSt) return;
+  }
   // auto quality: if frames stay slow for ~2 s while playing, render at lower resolution
   if (state === 'play') { slowAvg += ((now - (frame.prev || now)) - slowAvg) * 0.05; if (slowAvg > 22 && pixelCap > 1) { if ((slowT += dt) > 2) { pixelCap = 1; renderer.setPixelRatio(1); resize(); } } else slowT = 0; }
   frame.prev = now;
-  const paused = !$('tune').hidden;
+  const paused = halted();
   if (state === 'play' && !paused) {
     time += dt;
     const sub = Math.ceil(dt / (1 / 120));
@@ -1975,8 +2060,10 @@ function frame(now) {
   camera.fov += ((baseFov + Math.min(18, sp * 0.25)) - camera.fov) * k; camera.updateProjectionMatrix();
 
   // HUD
+  $('pauseBtn').hidden = state !== 'play';
   if (state === 'play') {
-    $('score').textContent = fmtFit(nFloor(score), 13); if (challenge) updateTarget();
+    $('score').textContent = fmtFit(nFloor(score), window.innerWidth < 380 ? 9 : 13);   // narrow phones: leave room for speed + pause button
+    if (challenge) updateTarget();
     $('dist').textContent = Math.floor(pathDist);
     $('spd').textContent = Math.round(sp * 3.6);
     $('warn').style.opacity = pos.y < (world === 'harbor' ? 9 : 12) && !onRoof ? (Math.sin(now / 80) > 0 ? 1 : 0.3) : 0;
@@ -2017,7 +2104,7 @@ reset();
 requestAnimationFrame(frame);
 
 // test hook
-window.__wc = { renderer, camera, step, findAnchor, attach, detach, rebuildCity, heading, get state() { return state; }, set state(v) { state = v; }, pos, vel, ropes, held, setHeld, startGame, P, get dist() { return maxDist; }, get score() { return score; }, get flip() { return flip; }, get onRoof() { return onRoof; }, fireJet, get jetCD() { return jetCD; }, activeItems, bridge, get tut() { return tut; }, startTutorial, get challenge() { return challenge; }, set challenge(v) { challenge = v; }, setLang: l => { lang = l; applyLang(); }, pickStage, get world() { return world; }, get stage() { return stage; }, ships, craneList, crane, get wT() { return wT; }, roofUnder, get plays() { return plays; } };
+window.__wc = { get pauseSt() { return pauseSt; }, get comboT() { return comboT; }, comboHit, renderer, camera, step, findAnchor, attach, detach, rebuildCity, heading, get state() { return state; }, set state(v) { state = v; }, pos, vel, ropes, held, setHeld, startGame, P, get dist() { return maxDist; }, get score() { return score; }, get flip() { return flip; }, get onRoof() { return onRoof; }, fireJet, get jetCD() { return jetCD; }, activeItems, bridge, get tut() { return tut; }, startTutorial, get challenge() { return challenge; }, set challenge(v) { challenge = v; }, setLang: l => { lang = l; applyLang(); }, pickStage, get world() { return world; }, get stage() { return stage; }, ships, craneList, crane, get wT() { return wT; }, roofUnder, get plays() { return plays; } };
 })();
 </script>
 </body>
